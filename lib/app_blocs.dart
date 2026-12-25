@@ -17,6 +17,9 @@ import 'package:mechanix_settings/features/display/data/repositories/display_rep
 import 'package:mechanix_settings/features/language/blocs/language_bloc.dart';
 import 'package:mechanix_settings/features/language/blocs/language_event.dart';
 import 'package:mechanix_settings/features/language/data/repositories/language_repository.dart';
+import 'package:mechanix_settings/features/lighting/blocs/lighting_bloc.dart';
+import 'package:mechanix_settings/features/lighting/blocs/lighting_event.dart';
+import 'package:mechanix_settings/features/lighting/data/repositories/lighting_repository.dart';
 import 'package:mechanix_settings/features/sound/blocs/sound_bloc.dart';
 import 'package:mechanix_settings/features/sound/blocs/sound_event.dart';
 import 'package:mechanix_settings/features/sound/data/repositories/sound_repository.dart';
@@ -78,6 +81,13 @@ class AppBlocs extends StatelessWidget {
           create: (context) => DisplayBloc(context.read<DisplayRepository>())
             ..add(const DisplayInit())
             ..add(const LoadDisplaySettings()),
+        ),
+        // Not lazy: the settings menu shows Lighting only once it knows there are lights.
+        BlocProvider<LightingBloc>(
+          lazy: false,
+          create: (context) =>
+              LightingBloc(context.read<LightingRepository>())
+                ..add(const LightingStarted()),
         ),
       ],
       child: child,

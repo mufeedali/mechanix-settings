@@ -1107,4 +1107,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get failedToUpdateScreenTimeout => 'Failed to update screen off time.';
+
+  @override
+  String get lighting => 'Lighting';
+
+  @override
+  String get lightingSettings => 'Settings / Lighting';
+
+  @override
+  String get lightingEnabled => 'Lights';
+
+  @override
+  String get lightingLinked => 'Same for all lights';
+
+  @override
+  String get lightingFollowDisplay => 'Follow display brightness';
+
+  @override
+  String get lightingColor => 'Color';
+
+  @override
+  String get failedToGetLighting => 'Couldn\'t read the lighting settings';
+
+  @override
+  String get failedToUpdateLighting => 'Couldn\'t change the lighting';
+
+  @override
+  String get lightingNotAllowed => 'Not allowed to change the lighting';
 }

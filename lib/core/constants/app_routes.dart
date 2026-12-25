@@ -5,5 +5,6 @@ class AppRoutes {
   static const about = '/about';
   static const sound = '/sound';
   static const language = '/language';
+  static const lighting = '/lighting';
 }
 

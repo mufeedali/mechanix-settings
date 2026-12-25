@@ -11,6 +11,8 @@ import 'package:mechanix_settings/features/date_time/data/repositories/date_time
 import 'package:mechanix_settings/features/display/data/repositories/display_repository.dart';
 import 'package:mechanix_settings/features/display/data/repositories/display_repository_impl.dart';
 import 'package:mechanix_settings/features/language/data/repositories/language_repository.dart';
+import 'package:mechanix_settings/features/lighting/data/repositories/lighting_repository.dart';
+import 'package:mechanix_settings/features/lighting/data/repositories/lighting_repository_impl.dart';
 import 'package:mechanix_settings/features/language/data/repositories/language_repository_impl.dart';
 import 'package:mechanix_settings/features/sound/data/repositories/sound_repository.dart';
 import 'package:mechanix_settings/features/sound/data/repositories/sound_repository_impl.dart';
@@ -50,6 +52,9 @@ class AppRepositories extends StatelessWidget {
         ),
         RepositoryProvider<DisplayRepository>(
           create: (_) => DisplayRepositoryImpl(),
+        ),
+        RepositoryProvider<LightingRepository>(
+          create: (_) => LightingRepositoryImpl(),
         ),
       ],
       child: child,

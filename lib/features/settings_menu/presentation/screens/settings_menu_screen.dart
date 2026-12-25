@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mechanix_settings/core/constants/icons.dart';
 import 'package:mechanix_settings/core/constants/app_routes.dart';
 import 'package:mechanix_settings/core/theme/app_theme.dart';
@@ -14,6 +15,7 @@ import 'package:mechanix_settings/features/wireless/presentation/screens/wireles
 import 'package:mechanix_settings/features/date_time/presentation/screens/date_time_screen.dart';
 import 'package:mechanix_settings/features/display/presentation/screens/display_screen.dart';
 import 'package:mechanix_settings/features/battery/presentation/screens/battery_screen.dart';
+import 'package:mechanix_settings/features/lighting/blocs/lighting_bloc.dart';
 import 'package:mechanix_settings/l10n/app_localizations.dart';
 
 class SettingsMenuScreen extends StatefulWidget {
@@ -115,6 +117,20 @@ class SettingsMenuScreenState extends State<SettingsMenuScreen> {
                       );
                     },
                   ),
+
+                  if (context.select((LightingBloc b) => b.state.hasLights))
+                    SectionItem(
+                      title: AppLocalizations.of(context)!.lighting,
+                      titleStyle: Theme.of(context).textTheme.bodyLarge,
+                      leading: const Icon(
+                        Icons.lightbulb_outline,
+                        size: 24,
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                      onTap: () {
+                        Navigator.of(context).pushNamed(AppRoutes.lighting);
+                      },
+                    ),
 
                   SectionItem(
                     title: AppLocalizations.of(context)!.sound,
