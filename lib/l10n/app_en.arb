@@ -748,5 +748,14 @@
   "failedToGetDisplaySettings": "Failed to retrieve display settings.",
   "failedToUpdateBrightness": "Failed to update brightness.",
   "failedToUpdateAutoBrightness": "Failed to update auto brightness.",
-  "failedToUpdateScreenTimeout": "Failed to update screen off time."
+  "failedToUpdateScreenTimeout": "Failed to update screen off time.",
+  "lighting": "Lighting",
+  "lightingSettings": "Settings / Lighting",
+  "lightingEnabled": "Lights",
+  "lightingLinked": "Same for all lights",
+  "lightingFollowDisplay": "Follow display brightness",
+  "lightingColor": "Color",
+  "failedToGetLighting": "Couldn't read the lighting settings",
+  "failedToUpdateLighting": "Couldn't change the lighting",
+  "lightingNotAllowed": "Not allowed to change the lighting"
 }

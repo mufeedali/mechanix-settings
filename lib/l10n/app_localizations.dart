@@ -2085,6 +2085,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to update screen off time.'**
   String get failedToUpdateScreenTimeout;
+
+  /// No description provided for @lighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighting'**
+  String get lighting;
+
+  /// No description provided for @lightingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings / Lighting'**
+  String get lightingSettings;
+
+  /// No description provided for @lightingEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Lights'**
+  String get lightingEnabled;
+
+  /// No description provided for @lightingLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Same for all lights'**
+  String get lightingLinked;
+
+  /// No description provided for @lightingFollowDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow display brightness'**
+  String get lightingFollowDisplay;
+
+  /// No description provided for @lightingColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get lightingColor;
+
+  /// No description provided for @failedToGetLighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the lighting settings'**
+  String get failedToGetLighting;
+
+  /// No description provided for @failedToUpdateLighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the lighting'**
+  String get failedToUpdateLighting;
+
+  /// No description provided for @lightingNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed to change the lighting'**
+  String get lightingNotAllowed;
 }
 
 class _AppLocalizationsDelegate
