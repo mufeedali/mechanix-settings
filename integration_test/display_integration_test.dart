@@ -14,8 +14,7 @@ import 'package:mechanix_settings/features/display/presentation/screens/screen_o
 import 'package:mechanix_settings/features/display/data/repositories/display_repository.dart';
 import 'package:mechanix_settings/features/display/blocs/display_bloc.dart';
 import 'package:mechanix_settings/features/display/blocs/display_event.dart';
-import 'package:mechanix_settings/generated/settingsapp.dart';
-import 'package:mxconfig_dart/mxconfig.dart';
+import 'package:mechanix_settings/features/display/data/models/display_change.dart';
 import 'package:widgets/widgets.dart';
 
 import 'package:mechanix_settings/features/wireless/data/repositories/wireless_repository.dart';
@@ -85,10 +84,13 @@ class FakeDisplayRepository implements DisplayRepository {
   }
 
   @override
-  Stream<SettingsappChange> changes() => const Stream.empty();
+  Future<bool> getAutoBrightnessAvailable() async => true;
 
   @override
-  Stream<WriteFailure> watchWriteFailed() => const Stream.empty();
+  Stream<DisplayChange> changes() => const Stream.empty();
+
+  @override
+  Stream<ScreenTimeoutChange> watchWriteFailed() => const Stream.empty();
 
   @override
   Future<void> close() async {

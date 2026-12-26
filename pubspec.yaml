@@ -59,7 +59,8 @@ dependencies:
     git:
       url: https://github.com/mecha-org/mxconfig
       path: packages/mxconfig_dart
-      ref: main
+      # The system libmxconfig and mxpowerd are built from this revision; FRB bindings must match.
+      ref: f6c7ee161380ff00879f849765bb6c2acd293bf0
 
 dev_dependencies:
   flutter_test:

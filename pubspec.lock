@@ -411,8 +411,8 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/mxconfig_dart"
-      ref: main
-      resolved-ref: c8f48426345e5dcc7e46ea29787a7ae706f9a82a
+      ref: f6c7ee161380ff00879f849765bb6c2acd293bf0
+      resolved-ref: f6c7ee161380ff00879f849765bb6c2acd293bf0
       url: "https://github.com/mecha-org/mxconfig"
     source: git
     version: "0.1.0"

@@ -1,0 +1,7 @@
+# Shared settings Mechanix Settings edits. Installed as /usr/share/mxconfig/manifests/org.mechanix.settings.toml.
+client = "org.mechanix.settings"
+
+# Display: the screen-off time and keep awake, which mxpowerd applies.
+[[settings]]
+namespace = "org.mechanix.power"
+access = "read-write"

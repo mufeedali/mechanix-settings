@@ -745,6 +745,18 @@
   "screenOffTwoMinutes": "2 minutes",
   "screenOffFiveMinutes": "5 minutes",
   "screenOffNever": "Never",
+  "screenOffMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@screenOffMinutes": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "screenOffSeconds": "{count} seconds",
+  "@screenOffSeconds": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "failedToGetDisplaySettings": "Failed to retrieve display settings.",
   "failedToUpdateBrightness": "Failed to update brightness.",
   "failedToUpdateAutoBrightness": "Failed to update auto brightness.",

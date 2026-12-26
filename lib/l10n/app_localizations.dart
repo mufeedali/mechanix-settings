@@ -2062,6 +2062,18 @@ abstract class AppLocalizations {
   /// **'Never'**
   String get screenOffNever;
 
+  /// No description provided for @screenOffMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String screenOffMinutes(int count);
+
+  /// No description provided for @screenOffSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} seconds'**
+  String screenOffSeconds(int count);
+
   /// No description provided for @failedToGetDisplaySettings.
   ///
   /// In en, this message translates to:

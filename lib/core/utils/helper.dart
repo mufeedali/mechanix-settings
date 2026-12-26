@@ -183,7 +183,12 @@ String getScreenTimeoutLabel(AppLocalizations l10n, int seconds) {
       return l10n.screenOffTwoMinutes;
     case 300:
       return l10n.screenOffFiveMinutes;
-    default:
+    case <= 0:
       return l10n.screenOffNever;
+    // Set elsewhere (mxpowerd allows 10 s to 30 min).
+    default:
+      return seconds % 60 == 0
+          ? l10n.screenOffMinutes(seconds ~/ 60)
+          : l10n.screenOffSeconds(seconds);
   }
 }

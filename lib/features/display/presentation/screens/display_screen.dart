@@ -97,15 +97,20 @@ class DisplayScreen extends StatelessWidget {
                   child: _BrightnessSlider(),
                 ),
 
-                // Auto brightness
-                MechanixListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 18,
-                    horizontal: 24,
-                  ),
-                  height: 76,
-                  labelText: l10n.autoBrightness,
-                  trailingWidgets: const [_AutoBrightnessSwitch()],
+                // Auto brightness, only with a light sensor to follow
+                BlocSelector<DisplayBloc, DisplayState, bool>(
+                  selector: (state) => state.isAutoBrightnessAvailable,
+                  builder: (context, available) => !available
+                      ? const SizedBox.shrink()
+                      : MechanixListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 18,
+                            horizontal: 24,
+                          ),
+                          height: 76,
+                          labelText: l10n.autoBrightness,
+                          trailingWidgets: const [_AutoBrightnessSwitch()],
+                        ),
                 ),
 
                 // Screen off time
