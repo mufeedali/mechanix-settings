@@ -1,0 +1,14 @@
+namespace = "org.mechanix.input"
+version = 1
+dir = "mechanix/input"
+
+[groups.gamepad]
+label = "Gamepad"
+order = 10
+
+[keys.gamepad.target]
+type = "enum"
+values = ["xbox-series", "xb360", "ds5"]
+default = "xbox-series"
+label = "Controller type"
+description = "The controller InputPlumber presents to apps. DualSense adds the gyro and a touchpad."

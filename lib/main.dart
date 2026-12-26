@@ -21,6 +21,7 @@ import 'package:mechanix_settings/features/sound/presentation/screens/sound_scre
 import 'package:mechanix_settings/features/language/presentation/screens/language_screen.dart';
 import 'package:mechanix_settings/features/lighting/presentation/screens/lighting_screen.dart';
 import 'package:mechanix_settings/features/lock_screen/presentation/screens/lock_screen_screen.dart';
+import 'package:mechanix_settings/features/controller/presentation/screens/controller_screen.dart';
 import 'package:mechanix_settings/features/performance/presentation/screens/performance_screen.dart';
 import 'package:mechanix_settings/l10n/app_localizations.dart';
 import 'package:mechanix_settings/app_blocs.dart';
@@ -121,6 +122,7 @@ class MechanixSettingsApp extends StatelessWidget {
             AppRoutes.lighting: (_) => const LightingScreen(),
             AppRoutes.lockScreen: (_) => const LockScreenScreen(),
             AppRoutes.performance: (_) => const PerformanceScreen(),
+            AppRoutes.controller: (_) => const ControllerScreen(),
           },
         );
       },

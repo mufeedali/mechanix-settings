@@ -1122,6 +1122,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to change the performance setting.';
 
   @override
+  String get controller => 'Controller';
+
+  @override
+  String get controllerTypeHint =>
+      'The controller apps see. Games built for one type show its buttons.';
+
+  @override
+  String get controllerXboxSeries => 'Xbox Series';
+
+  @override
+  String get controllerXboxSeriesHint => 'Works with most apps and games.';
+
+  @override
+  String get controllerXb360 => 'Xbox 360';
+
+  @override
+  String get controllerXb360Hint => 'For older games that only know this one.';
+
+  @override
+  String get controllerDs5 => 'DualSense';
+
+  @override
+  String get controllerDs5Hint => 'Adds motion controls (gyro) and a touchpad.';
+
+  @override
+  String get controllerSetFailed => 'Failed to change the controller type.';
+
+  @override
   String get lockScreen => 'Lock screen';
 
   @override

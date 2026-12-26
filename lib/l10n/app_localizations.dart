@@ -2110,6 +2110,60 @@ abstract class AppLocalizations {
   /// **'Failed to change the performance setting.'**
   String get performanceSetFailed;
 
+  /// No description provided for @controller.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller'**
+  String get controller;
+
+  /// No description provided for @controllerTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The controller apps see. Games built for one type show its buttons.'**
+  String get controllerTypeHint;
+
+  /// No description provided for @controllerXboxSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Xbox Series'**
+  String get controllerXboxSeries;
+
+  /// No description provided for @controllerXboxSeriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with most apps and games.'**
+  String get controllerXboxSeriesHint;
+
+  /// No description provided for @controllerXb360.
+  ///
+  /// In en, this message translates to:
+  /// **'Xbox 360'**
+  String get controllerXb360;
+
+  /// No description provided for @controllerXb360Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'For older games that only know this one.'**
+  String get controllerXb360Hint;
+
+  /// No description provided for @controllerDs5.
+  ///
+  /// In en, this message translates to:
+  /// **'DualSense'**
+  String get controllerDs5;
+
+  /// No description provided for @controllerDs5Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds motion controls (gyro) and a touchpad.'**
+  String get controllerDs5Hint;
+
+  /// No description provided for @controllerSetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change the controller type.'**
+  String get controllerSetFailed;
+
   /// No description provided for @lockScreen.
   ///
   /// In en, this message translates to:

@@ -10,3 +10,8 @@ access = "read-write"
 [[settings]]
 namespace = "org.mechanix.lockscreen"
 access = "read-write"
+
+# Controller: the controller type apps see (Settings ships this schema).
+[[settings]]
+namespace = "org.mechanix.input"
+access = "read-write"
