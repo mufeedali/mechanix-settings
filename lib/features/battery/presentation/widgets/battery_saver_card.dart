@@ -16,9 +16,16 @@ class BatterySaverCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    return BlocSelector<BatteryBloc, BatteryState, PowerProfileMode?>(
-      selector: (state) => state.performanceMode,
-      builder: (context, performanceMode) {
+    // Only with a power profiles service that offers power-saver (power-profiles-daemon or a
+    // device's own, such as armada-powerd); without one the toggle could only fail.
+    return BlocSelector<BatteryBloc, BatteryState, (PowerProfileMode?, bool)>(
+      selector: (state) => (
+        state.performanceMode,
+        state.availableBatteryModes.contains(PowerProfileMode.powerSaver.value),
+      ),
+      builder: (context, selected) {
+        final (performanceMode, available) = selected;
+        if (!available) return const SizedBox.shrink();
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
