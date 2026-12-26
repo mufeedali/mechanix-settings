@@ -133,6 +133,19 @@ class SettingsMenuScreenState extends State<SettingsMenuScreen> {
                     ),
 
                   SectionItem(
+                    title: AppLocalizations.of(context)!.lockScreen,
+                    titleStyle: Theme.of(context).textTheme.bodyLarge,
+                    leading: const Icon(
+                      Icons.lock_outline,
+                      size: 24,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                    onTap: () {
+                      Navigator.of(context).pushNamed(AppRoutes.lockScreen);
+                    },
+                  ),
+
+                  SectionItem(
                     title: AppLocalizations.of(context)!.sound,
                     titleStyle: Theme.of(context).textTheme.bodyLarge,
                     leading: const CustomImage(

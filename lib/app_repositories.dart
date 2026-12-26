@@ -13,6 +13,8 @@ import 'package:mechanix_settings/features/display/data/repositories/display_rep
 import 'package:mechanix_settings/features/language/data/repositories/language_repository.dart';
 import 'package:mechanix_settings/features/lighting/data/repositories/lighting_repository.dart';
 import 'package:mechanix_settings/features/lighting/data/repositories/lighting_repository_impl.dart';
+import 'package:mechanix_settings/features/lock_screen/data/repositories/lock_screen_repository.dart';
+import 'package:mechanix_settings/features/lock_screen/data/repositories/lock_screen_repository_impl.dart';
 import 'package:mechanix_settings/features/language/data/repositories/language_repository_impl.dart';
 import 'package:mechanix_settings/features/sound/data/repositories/sound_repository.dart';
 import 'package:mechanix_settings/features/sound/data/repositories/sound_repository_impl.dart';
@@ -55,6 +57,9 @@ class AppRepositories extends StatelessWidget {
         ),
         RepositoryProvider<LightingRepository>(
           create: (_) => LightingRepositoryImpl(),
+        ),
+        RepositoryProvider<LockScreenRepository>(
+          create: (_) => LockScreenRepositoryImpl(),
         ),
       ],
       child: child,

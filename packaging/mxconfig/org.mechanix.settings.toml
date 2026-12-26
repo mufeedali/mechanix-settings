@@ -5,3 +5,8 @@ client = "org.mechanix.settings"
 [[settings]]
 namespace = "org.mechanix.power"
 access = "read-write"
+
+# Lock screen: whether the PIN is checked once its last digit is typed.
+[[settings]]
+namespace = "org.mechanix.lockscreen"
+access = "read-write"

@@ -2062,6 +2062,120 @@ abstract class AppLocalizations {
   /// **'Never'**
   String get screenOffNever;
 
+  /// No description provided for @lockScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock screen'**
+  String get lockScreen;
+
+  /// No description provided for @lockScreenPin.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get lockScreenPin;
+
+  /// No description provided for @lockScreenPinOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get lockScreenPinOff;
+
+  /// No description provided for @lockScreenPinDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} digits'**
+  String lockScreenPinDigits(int count);
+
+  /// No description provided for @lockScreenSetPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a PIN'**
+  String get lockScreenSetPin;
+
+  /// No description provided for @lockScreenChangePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get lockScreenChangePin;
+
+  /// No description provided for @lockScreenRemovePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove PIN'**
+  String get lockScreenRemovePin;
+
+  /// No description provided for @lockScreenPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with a 4 or 6 digit PIN instead of your password. Changing it asks for your password.'**
+  String get lockScreenPinHint;
+
+  /// No description provided for @lockScreenAutoSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock when the PIN is complete'**
+  String get lockScreenAutoSubmit;
+
+  /// No description provided for @lockScreenAutoSubmitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the PIN as soon as its last digit is typed.'**
+  String get lockScreenAutoSubmitHint;
+
+  /// No description provided for @lockScreenUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN can\'t be changed on this device.'**
+  String get lockScreenUnavailable;
+
+  /// No description provided for @lockScreenEnterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a new PIN'**
+  String get lockScreenEnterPin;
+
+  /// No description provided for @lockScreenConfirmPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the PIN'**
+  String get lockScreenConfirmPin;
+
+  /// No description provided for @lockScreenPinLengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'4 or 6 digits'**
+  String get lockScreenPinLengthHint;
+
+  /// No description provided for @lockScreenPinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs don\'t match'**
+  String get lockScreenPinMismatch;
+
+  /// No description provided for @lockScreenNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN was not changed.'**
+  String get lockScreenNotAuthorized;
+
+  /// No description provided for @lockScreenInvalidPin.
+  ///
+  /// In en, this message translates to:
+  /// **'A PIN is 4 or 6 digits.'**
+  String get lockScreenInvalidPin;
+
+  /// No description provided for @lockScreenChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change the PIN.'**
+  String get lockScreenChangeFailed;
+
+  /// No description provided for @lockScreenSettingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update the lock screen setting.'**
+  String get lockScreenSettingFailed;
+
   /// No description provided for @screenOffMinutes.
   ///
   /// In en, this message translates to:
