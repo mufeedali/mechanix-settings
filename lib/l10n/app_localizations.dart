@@ -2122,6 +2122,138 @@ abstract class AppLocalizations {
   /// **'Color'**
   String get lightingColor;
 
+  /// No description provided for @lightingEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get lightingEffect;
+
+  /// No description provided for @lightingFirstColor.
+  ///
+  /// In en, this message translates to:
+  /// **'First color'**
+  String get lightingFirstColor;
+
+  /// No description provided for @lightingSecondColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Second color'**
+  String get lightingSecondColor;
+
+  /// No description provided for @lightingSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get lightingSpeed;
+
+  /// No description provided for @lightingLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light {index} of {count}'**
+  String lightingLight(int index, int count);
+
+  /// No description provided for @lightingAnimatedBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving effects use a little more battery while the lights are on.'**
+  String get lightingAnimatedBattery;
+
+  /// No description provided for @lightingEffectSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get lightingEffectSolid;
+
+  /// No description provided for @lightingEffectSolidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One color'**
+  String get lightingEffectSolidHint;
+
+  /// No description provided for @lightingEffectSegments.
+  ///
+  /// In en, this message translates to:
+  /// **'Per light'**
+  String get lightingEffectSegments;
+
+  /// No description provided for @lightingEffectSegmentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A color for each light round the stick'**
+  String get lightingEffectSegmentsHint;
+
+  /// No description provided for @lightingEffectGradient.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradient'**
+  String get lightingEffectGradient;
+
+  /// No description provided for @lightingEffectGradientHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Two colors blended round the stick'**
+  String get lightingEffectGradientHint;
+
+  /// No description provided for @lightingEffectBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get lightingEffectBreathing;
+
+  /// No description provided for @lightingEffectBreathingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One color fading in and out'**
+  String get lightingEffectBreathingHint;
+
+  /// No description provided for @lightingEffectShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Color shift'**
+  String get lightingEffectShift;
+
+  /// No description provided for @lightingEffectShiftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Blends between two colors'**
+  String get lightingEffectShiftHint;
+
+  /// No description provided for @lightingEffectWave.
+  ///
+  /// In en, this message translates to:
+  /// **'Wave'**
+  String get lightingEffectWave;
+
+  /// No description provided for @lightingEffectWaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Two colors travelling round the stick'**
+  String get lightingEffectWaveHint;
+
+  /// No description provided for @lightingEffectRainbow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainbow'**
+  String get lightingEffectRainbow;
+
+  /// No description provided for @lightingEffectRainbowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every color travelling round the stick'**
+  String get lightingEffectRainbowHint;
+
+  /// No description provided for @lightingEffectCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get lightingEffectCustom;
+
+  /// No description provided for @lightingEffectCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A custom animation set outside Settings'**
+  String get lightingEffectCustomHint;
+
   /// No description provided for @failedToGetLighting.
   ///
   /// In en, this message translates to:

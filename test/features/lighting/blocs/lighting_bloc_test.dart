@@ -7,24 +7,25 @@ import 'package:mechanix_settings/features/lighting/blocs/lighting_bloc.dart';
 import 'package:mechanix_settings/features/lighting/blocs/lighting_event.dart';
 import 'package:mechanix_settings/features/lighting/blocs/lighting_state.dart';
 import 'package:mechanix_settings/features/lighting/data/models/lighting.dart';
+import 'package:mechanix_settings/features/lighting/data/models/lighting_effect.dart';
 import 'package:mechanix_settings/features/lighting/data/repositories/lighting_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockLightingRepository extends Mock implements LightingRepository {}
 
-const left = LightingZone(
+final left = LightingZone(
   id: 'left',
   label: 'Left stick',
-  color: 0xFF0000,
+  effect: LightingEffect.solid(0xFF0000),
   brightness: 180,
 );
-const right = LightingZone(
+final right = LightingZone(
   id: 'right',
   label: 'Right stick',
-  color: 0x0000FF,
+  effect: LightingEffect.solid(0x0000FF),
   brightness: 20,
 );
-const settings = LightingSettings(
+final settings = LightingSettings(
   available: true,
   enabled: true,
   linked: false,
@@ -70,7 +71,7 @@ void main() {
     act: (bloc) => bloc.add(const LightingStarted()),
     expect: () => [
       const LightingState(status: LightingStatus.loading),
-      const LightingState(status: LightingStatus.loaded, settings: settings),
+      LightingState(status: LightingStatus.loaded, settings: settings),
     ],
     verify: (bloc) => expect(bloc.state.hasLights, isTrue),
   );
@@ -79,7 +80,7 @@ void main() {
     'a change elsewhere reloads',
     build: () => LightingBloc(repository),
     seed: () =>
-        const LightingState(status: LightingStatus.loaded, settings: settings),
+        LightingState(status: LightingStatus.loaded, settings: settings),
     act: (bloc) async {
       bloc.add(const LightingStarted());
       await Future<void>.delayed(Duration.zero);
@@ -93,14 +94,14 @@ void main() {
   );
 
   blocTest<LightingBloc, LightingState>(
-    'a zone change shows at once and is sent',
+    'a brightness change shows at once and is sent',
     setUp: () => when(
-      () => repository.setZone(any(), any(), any()),
+      () => repository.setBrightness(any(), any()),
     ).thenAnswer((_) async {}),
     build: () => LightingBloc(repository),
     seed: () =>
-        const LightingState(status: LightingStatus.loaded, settings: settings),
-    act: (bloc) => bloc.add(const LightingZoneChanged('right', brightness: 99)),
+        LightingState(status: LightingStatus.loaded, settings: settings),
+    act: (bloc) => bloc.add(const LightingBrightnessChanged('right', 99)),
     expect: () => [
       LightingState(
         status: LightingStatus.loaded,
@@ -108,10 +109,42 @@ void main() {
           zones: [left, right.copyWith(brightness: 99)],
         ),
       ),
-      const LightingState(status: LightingStatus.loaded, settings: settings),
+      LightingState(status: LightingStatus.loaded, settings: settings),
     ],
     verify: (_) =>
-        verify(() => repository.setZone('right', 0x0000FF, 99)).called(1),
+        verify(() => repository.setBrightness('right', 99)).called(1),
+  );
+
+  blocTest<LightingBloc, LightingState>(
+    'an effect change shows at once and is sent',
+    setUp: () {
+      registerFallbackValue(LightingEffect.solid(0));
+      when(() => repository.setEffect(any(), any())).thenAnswer((_) async {});
+      when(
+        () => repository.load(),
+      ).thenAnswer((_) => Completer<LightingSettings>().future);
+    },
+    build: () => LightingBloc(repository),
+    seed: () =>
+        LightingState(status: LightingStatus.loaded, settings: settings),
+    act: (bloc) => bloc.add(
+      LightingEffectChanged(
+        'left',
+        LightingEffect.solid(
+          0x00FF00,
+        ).asKind(LightingEffectKind.wave, segments: 4),
+      ),
+    ),
+    verify: (bloc) {
+      final effect = bloc.state.settings.zones.first.effect;
+      expect(effect.kind, LightingEffectKind.wave);
+      expect(
+        bloc.state.settings.zones.last.effect.kind,
+        LightingEffectKind.solid,
+        reason: 'not linked',
+      );
+      verify(() => repository.setEffect('left', effect)).called(1);
+    },
   );
 
   blocTest<LightingBloc, LightingState>(
@@ -124,14 +157,17 @@ void main() {
     },
     build: () => LightingBloc(repository),
     seed: () =>
-        const LightingState(status: LightingStatus.loaded, settings: settings),
+        LightingState(status: LightingStatus.loaded, settings: settings),
     act: (bloc) => bloc.add(const LightingLinkedChanged(true)),
     expect: () => [
       LightingState(
         status: LightingStatus.loaded,
         settings: settings.copyWith(
           linked: true,
-          zones: [left, right.copyWith(color: 0xFF0000, brightness: 180)],
+          zones: [
+            left,
+            right.copyWith(effect: left.effect, brightness: 180),
+          ],
         ),
       ),
     ],
@@ -144,7 +180,7 @@ void main() {
     ).thenThrow(const LightingNotAllowedException()),
     build: () => LightingBloc(repository),
     seed: () =>
-        const LightingState(status: LightingStatus.loaded, settings: settings),
+        LightingState(status: LightingStatus.loaded, settings: settings),
     act: (bloc) => bloc.add(const LightingEnabledChanged(false)),
     expect: () => [
       LightingState(
@@ -156,7 +192,7 @@ void main() {
         settings: settings.copyWith(enabled: false),
         error: LightingError.notAllowed,
       ),
-      const LightingState(status: LightingStatus.loaded, settings: settings),
+      LightingState(status: LightingStatus.loaded, settings: settings),
     ],
   );
 }

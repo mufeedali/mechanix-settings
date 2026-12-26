@@ -4,14 +4,15 @@ import 'package:dbus/dbus.dart';
 import 'package:mechanix_settings/core/exceptions/lighting_exceptions.dart';
 import 'package:mechanix_settings/core/utils/app_logger.dart';
 import 'package:mechanix_settings/features/lighting/data/models/lighting.dart';
+import 'package:mechanix_settings/features/lighting/data/models/lighting_effect.dart';
 import 'package:mechanix_settings/features/lighting/data/services/lighting_service.dart';
 import 'lighting_repository.dart';
 
 class LightingRepositoryImpl implements LightingRepository {
   final LightingService _service;
 
-  /// The latest colour and brightness waiting to be sent, per zone.
-  final Map<String, (int, int)> _pending = {};
+  /// The latest call waiting to be sent, per kind and zone (e.g. `effect:left`).
+  final Map<String, Future<void> Function()> _pending = {};
   final Map<String, Future<void>> _sending = {};
 
   LightingRepositoryImpl({LightingService? service})
@@ -56,21 +57,28 @@ class LightingRepositoryImpl implements LightingRepository {
       _guard(() => _service.setFollowDisplay(follow));
 
   @override
-  Future<void> setZone(String id, int color, int brightness) {
-    _pending[id] = (color, brightness);
+  Future<void> setEffect(String id, LightingEffect effect) =>
+      _latest('effect:$id', () => _service.setEffect(id, effect.toJson()));
+
+  @override
+  Future<void> setBrightness(String id, int brightness) =>
+      _latest('brightness:$id', () => _service.setBrightness(id, brightness));
+
+  /// Sends [call] for [key] unless a newer one arrives first; one call per key is in flight.
+  Future<void> _latest(String key, Future<void> Function() call) {
+    _pending[key] = call;
     // The callback must not return the removed future: whenComplete would wait on itself.
-    return _sending[id] ??= _drain(id).whenComplete(() {
-      _sending.remove(id);
+    return _sending[key] ??= _drain(key).whenComplete(() {
+      _sending.remove(key);
     });
   }
 
-  /// Sends the zone's pending value, then whatever arrived meanwhile, until none is left.
-  Future<void> _drain(String id) async {
+  /// Sends the key's pending call, then whatever arrived meanwhile, until none is left.
+  Future<void> _drain(String key) async {
     while (true) {
-      final next = _pending.remove(id);
+      final next = _pending.remove(key);
       if (next == null) return;
-      final (color, brightness) = next;
-      await _guard(() => _service.setZone(id, color, brightness));
+      await _guard(next);
     }
   }
 
