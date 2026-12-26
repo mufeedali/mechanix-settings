@@ -4,38 +4,38 @@ import 'package:mechanix_settings/core/exceptions/display_exceptions.dart';
 import 'package:mechanix_settings/core/utils/app_logger.dart';
 import 'package:mechanix_settings/features/display/data/models/display_change.dart';
 import 'package:mechanix_settings/features/display/data/services/brightness_service.dart';
-import 'package:mechanix_settings/features/display/data/services/power_schema.dart';
+import 'package:mechanix_settings/core/constants/app_id.dart';
+import 'package:mechanix_settings/generated/power.dart' as power;
 import 'package:mxconfig_dart/mxconfig.dart';
 import 'display_repository.dart';
 
 /// Brightness and auto-brightness are mxbrightnessd's (over D-Bus, which applies a level to the
-/// curve or the manual setting as the mode wants); the screen-off time is mxpowerd's
-/// `org.mechanix.power` settings, where "never" is `screen.keep_awake`.
+/// curve or the manual setting as the mode wants); the screen-off time is mxpowerd's own
+/// `org.mechanix.power` settings, which this app's manifest grants, where "never" is
+/// `screen.keep_awake`.
 class DisplayRepositoryImpl implements DisplayRepository {
-  static const _timeoutKey = 'screen.timeout';
-  static const _keepAwakeKey = 'screen.keep_awake';
+  // mxpowerd's bounds for screen.timeout.
   static const _minTimeout = 10;
   static const _maxTimeout = 1800;
-  static const _defaultTimeout = 60;
 
   final BrightnessService _brightness;
-  final Future<Settings> Function() _openPower;
-  Future<Settings>? _opening;
+  final Future<power.PowerSettings> Function() _openPower;
+  Future<power.PowerSettings>? _opening;
 
   DisplayRepositoryImpl({
     BrightnessService? brightness,
-    Future<Settings> Function()? openPower,
+    Future<power.PowerSettings> Function()? openPower,
   }) : _brightness = brightness ?? BrightnessService(),
        _openPower = openPower ?? _openPowerSettings;
 
-  static Future<Settings> _openPowerSettings() {
-    // A shared namespace: mxconfigd checks this app's manifest for it.
+  static Future<power.PowerSettings> _openPowerSettings() {
+    // Another app's namespace: reached under this app's manifest.
     Settings.appId ??= settingsAppId;
-    return Settings.open(powerNamespace, schema: powerSchema);
+    return power.PowerSettings.open();
   }
 
   /// Opens mxpowerd's settings on first use and shares that open between callers.
-  Future<Settings> _power() async {
+  Future<power.PowerSettings> _power() async {
     final opening = _opening ??= _openPower();
     try {
       return await opening;
@@ -46,9 +46,8 @@ class DisplayRepositoryImpl implements DisplayRepository {
     }
   }
 
-  static int _timeoutOf(Settings s) => (s.getBool(_keepAwakeKey) ?? false)
-      ? 0
-      : (s.getInt(_timeoutKey) ?? _defaultTimeout);
+  static int _timeoutOf(power.PowerSettings p) =>
+      p.screen.keepAwake ? 0 : p.screen.timeout;
 
   @override
   Future<void> init() async {
@@ -138,15 +137,15 @@ class DisplayRepositoryImpl implements DisplayRepository {
   @override
   Future<void> setScreenTimeout(int timeoutSeconds) async {
     try {
-      final power = await _power();
+      final settings = await _power();
       if (timeoutSeconds <= 0) {
-        power.setBool(_keepAwakeKey, true);
+        settings.screen.setKeepAwake(true);
       } else {
-        power.setInt(
-          _timeoutKey,
-          timeoutSeconds.clamp(_minTimeout, _maxTimeout),
-        );
-        power.setBool(_keepAwakeKey, false);
+        settings
+            .edit()
+            .screenTimeout(timeoutSeconds.clamp(_minTimeout, _maxTimeout))
+            .screenKeepAwake(false)
+            .write();
       }
       AppLogger.i("ScreenTimeout set to $timeoutSeconds");
     } catch (e, stackTrace) {
@@ -168,13 +167,18 @@ class DisplayRepositoryImpl implements DisplayRepository {
           ),
         );
         try {
-          final power = await _power();
+          final settings = await _power();
           subscriptions.add(
-            power
-                .watch()
-                .where((c) => c.key == _timeoutKey || c.key == _keepAwakeKey)
+            settings
+                .changes()
+                .where(
+                  (c) =>
+                      c is power.ScreenTimeoutChange ||
+                      c is power.ScreenKeepAwakeChange,
+                )
                 .listen(
-                  (_) => controller.add(ScreenTimeoutChange(_timeoutOf(power))),
+                  (_) =>
+                      controller.add(ScreenTimeoutChange(_timeoutOf(settings))),
                   onError: controller.addError,
                 ),
           );
@@ -193,9 +197,9 @@ class DisplayRepositoryImpl implements DisplayRepository {
 
   @override
   Stream<ScreenTimeoutChange> watchWriteFailed() async* {
-    final power = await _power();
-    yield* power.watchWriteFailed().map(
-      (_) => ScreenTimeoutChange(_timeoutOf(power)),
+    final settings = await _power();
+    yield* settings.settings.watchWriteFailed().map(
+      (_) => ScreenTimeoutChange(_timeoutOf(settings)),
     );
   }
 
@@ -204,7 +208,7 @@ class DisplayRepositoryImpl implements DisplayRepository {
     try {
       final opening = _opening;
       _opening = null;
-      (await opening)?.dispose();
+      (await opening)?.settings.dispose();
       await _brightness.close();
     } catch (e, stackTrace) {
       AppLogger.e("Error closing DisplayRepository: $e", stack: stackTrace);

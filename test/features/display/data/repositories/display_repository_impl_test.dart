@@ -6,8 +6,7 @@ import 'package:mechanix_settings/core/exceptions/display_exceptions.dart';
 import 'package:mechanix_settings/features/display/data/models/display_change.dart';
 import 'package:mechanix_settings/features/display/data/repositories/display_repository_impl.dart';
 import 'package:mechanix_settings/features/display/data/services/brightness_service.dart';
-import 'package:mechanix_settings/features/display/data/services/power_schema.dart';
-import 'package:mxconfig_dart/mxconfig.dart';
+import 'package:mechanix_settings/generated/power.dart' show PowerSettings;
 import 'package:mxconfig_dart/testing.dart';
 
 /// mxbrightnessd's properties, in memory.
@@ -64,11 +63,12 @@ void main() {
   late Directory tempDir;
   late FakeBrightnessService brightness;
   late DisplayRepositoryImpl repository;
-  late Settings power;
+  late PowerSettings power;
 
   setUp(() async {
     tempDir = Directory.systemTemp.createTempSync('display-repo');
-    power = await openIn(userDir: tempDir.path, schemaToml: powerSchema);
+    await useUserDir(tempDir.path);
+    power = await PowerSettings.open();
     brightness = FakeBrightnessService();
     repository = DisplayRepositoryImpl(
       brightness: brightness,
@@ -150,26 +150,26 @@ void main() {
     });
 
     test('writes screen.timeout and clears keep awake', () async {
-      power.setBool('screen.keep_awake', true);
+      power.screen.setKeepAwake(true);
       await repository.setScreenTimeout(120);
-      expect(power.getInt('screen.timeout'), equals(120));
-      expect(power.getBool('screen.keep_awake'), isFalse);
+      expect(power.screen.timeout, equals(120));
+      expect(power.screen.keepAwake, isFalse);
       expect(await repository.getScreenTimeout(), equals(120));
     });
 
     test('never is keep awake, keeping the timeout', () async {
       await repository.setScreenTimeout(300);
       await repository.setScreenTimeout(0);
-      expect(power.getBool('screen.keep_awake'), isTrue);
-      expect(power.getInt('screen.timeout'), equals(300));
+      expect(power.screen.keepAwake, isTrue);
+      expect(power.screen.timeout, equals(300));
       expect(await repository.getScreenTimeout(), equals(0));
     });
 
     test("clamps to mxpowerd's range", () async {
       await repository.setScreenTimeout(5);
-      expect(power.getInt('screen.timeout'), equals(10));
+      expect(power.screen.timeout, equals(10));
       await repository.setScreenTimeout(7200);
-      expect(power.getInt('screen.timeout'), equals(1800));
+      expect(power.screen.timeout, equals(1800));
     });
   });
 
@@ -188,7 +188,7 @@ void main() {
         (c) => c is ScreenTimeoutChange,
       );
       await pumpEventQueue();
-      power.setBool('screen.keep_awake', true);
+      power.screen.setKeepAwake(true);
       final change = await next.timeout(const Duration(seconds: 5));
       expect((change as ScreenTimeoutChange).value, equals(0));
     });
