@@ -1188,6 +1188,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get developerSetFailed => 'Failed to change the setting.';
 
   @override
+  String get sleep => 'Sleep';
+
+  @override
+  String get sleepPowerKey => 'Power button';
+
+  @override
+  String get sleepPowerKeyHint =>
+      'What a press does while the screen is on. Holding it opens the power menu.';
+
+  @override
+  String get sleepPowerKeyScreenOff => 'Turn off the screen';
+
+  @override
+  String get sleepPowerKeySleep => 'Sleep';
+
+  @override
+  String get sleepWhenIdle => 'Sleep when idle';
+
+  @override
+  String get sleepWhenIdleHint =>
+      'Sleeps once the screen has turned off and locked. Off, it only locks and turns the screen off, and apps keep running.';
+
+  @override
+  String get sleepNoSuspendHint =>
+      'This device doesn\'t suspend: sleeping locks it and turns the screen off.';
+
+  @override
+  String get sleepSetFailed => 'Failed to change the sleep setting.';
+
+  @override
   String get lockScreen => 'Lock screen';
 
   @override

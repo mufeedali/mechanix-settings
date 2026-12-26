@@ -4,6 +4,24 @@ import 'dart:core' as $core;
 
 import 'package:mxconfig_dart/mxconfig.dart' as $mx;
 
+/// The values `sleep.power_key` accepts.
+enum SleepPowerKey {
+  screenOff('screen-off'),
+  sleep('sleep');
+
+  const SleepPowerKey(this.value);
+
+  /// The value as written in the schema.
+  final $core.String value;
+
+  /// The value spelled `text` in the schema, if any.
+  static SleepPowerKey? parse($core.String? text) => switch (text) {
+        'screen-off' => SleepPowerKey.screenOff,
+        'sleep' => SleepPowerKey.sleep,
+        _ => null,
+      };
+}
+
 /// The namespace this client reads and writes.
 const $core.String _namespace = 'org.mechanix.power';
 
@@ -29,7 +47,32 @@ const $core.String _schema =
     'type = "bool"\n'
     'default = false\n'
     'label = "Keep awake"\n'
-    'description = "The user keeps the screen on: it neither dims nor goes off for being idle, and the device doesn\'t sleep for it. Apps may still ask for the same on their own."\n';
+    'description = "The user keeps the screen on: it neither dims nor goes off for being idle, and the device doesn\'t sleep for it. Apps may still ask for the same on their own."\n'
+    '\n'
+    '[groups.sleep]\n'
+    'label = "Sleep"\n'
+    'order = 20\n'
+    '\n'
+    '[keys.sleep.power_key]\n'
+    'type = "enum"\n'
+    'values = ["screen-off", "sleep"]\n'
+    'default = "screen-off"\n'
+    'env = "MECHANIX_POWER_KEY"\n'
+    'label = "Power button"\n'
+    'description = "What a press of the power button does while the screen is on: lock and turn the screen off, with idle sleeping soon after, or sleep at once. Holding it opens the power menu."\n'
+    '\n'
+    '[keys.sleep.when_idle]\n'
+    'type = "bool"\n'
+    'default = true\n'
+    'label = "Sleep when idle"\n'
+    'description = "Sleep once the screen has gone off and locked for being idle. Off, idle only locks and turns the screen off."\n'
+    '\n'
+    '[keys.sleep.suspend]\n'
+    'type = "bool"\n'
+    'default = false\n'
+    'managed = true\n'
+    'label = "Suspend"\n'
+    'description = "The device suspends when it sleeps. Off by default, as not every device resumes: sleep then locks and turns the screen off, and the system stays up. The OS sets it for devices that resume."\n';
 
 /// A typed handle on `org.mechanix.power`.
 class PowerSettings {
@@ -52,6 +95,9 @@ class PowerSettings {
 
   /// The `screen` group.
   Screen get screen => Screen._(settings);
+
+  /// The `sleep` group.
+  Sleep get sleep => Sleep._(settings);
 }
 
 /// Edits to `org.mechanix.power`, written together by [write].
@@ -71,6 +117,18 @@ class PowerSettingsEdit {
 
   /// Unset `screen.timeout`, so a lower layer or the default applies.
   PowerSettingsEdit clearScreenTimeout() => this.._edit.clear('screen.timeout');
+
+  /// What a press of the power button does while the screen is on: lock and turn the screen off, with idle sleeping soon after, or sleep at once. Holding it opens the power menu. `$MECHANIX_POWER_KEY` overrides it.
+  PowerSettingsEdit sleepPowerKey(SleepPowerKey value) => this.._edit.setString('sleep.power_key', value.value);
+
+  /// Unset `sleep.power_key`, so a lower layer or the default applies.
+  PowerSettingsEdit clearSleepPowerKey() => this.._edit.clear('sleep.power_key');
+
+  /// Sleep once the screen has gone off and locked for being idle. Off, idle only locks and turns the screen off.
+  PowerSettingsEdit sleepWhenIdle($core.bool value) => this.._edit.setBool('sleep.when_idle', value);
+
+  /// Unset `sleep.when_idle`, so a lower layer or the default applies.
+  PowerSettingsEdit clearSleepWhenIdle() => this.._edit.clear('sleep.when_idle');
 
   /// Write the edits as one batch.
   void write() => _edit.write();
@@ -101,6 +159,34 @@ class Screen {
   void clearTimeout() => settings.clear('screen.timeout');
 }
 
+/// The `sleep` group of `org.mechanix.power`.
+class Sleep {
+  Sleep._(this.settings);
+
+  final $mx.Settings settings;
+
+  /// What a press of the power button does while the screen is on: lock and turn the screen off, with idle sleeping soon after, or sleep at once. Holding it opens the power menu. `$MECHANIX_POWER_KEY` overrides it.
+  SleepPowerKey get powerKey => SleepPowerKey.parse(settings.getString('sleep.power_key')) ?? SleepPowerKey.screenOff;
+
+  /// Set it for the user.
+  void setPowerKey(SleepPowerKey value) => settings.setString('sleep.power_key', value.value);
+
+  /// Unset it, so a lower layer or the default applies.
+  void clearPowerKey() => settings.clear('sleep.power_key');
+
+  /// The device suspends when it sleeps. Off by default, as not every device resumes: sleep then locks and turns the screen off, and the system stays up. The OS sets it for devices that resume.
+  $core.bool get suspend => settings.getBool('sleep.suspend') ?? false;
+
+  /// Sleep once the screen has gone off and locked for being idle. Off, idle only locks and turns the screen off.
+  $core.bool get whenIdle => settings.getBool('sleep.when_idle') ?? true;
+
+  /// Set it for the user.
+  void setWhenIdle($core.bool value) => settings.setBool('sleep.when_idle', value);
+
+  /// Unset it, so a lower layer or the default applies.
+  void clearWhenIdle() => settings.clear('sleep.when_idle');
+}
+
 /// A change in `org.mechanix.power`, with the key's new value in its type.
 sealed class PowerSettingsChange<T> {
   const PowerSettingsChange(this.value);
@@ -118,6 +204,9 @@ sealed class PowerSettingsChange<T> {
   static PowerSettingsChange? from($mx.Change change) => switch (change.key) {
         'screen.keep_awake' => ScreenKeepAwakeChange(change.boolValue ?? false),
         'screen.timeout' => ScreenTimeoutChange(change.intValue ?? 60),
+        'sleep.power_key' => SleepPowerKeyChange(SleepPowerKey.parse(change.stringValue) ?? SleepPowerKey.screenOff),
+        'sleep.suspend' => SleepSuspendChange(change.boolValue ?? false),
+        'sleep.when_idle' => SleepWhenIdleChange(change.boolValue ?? true),
         _ => null,
       };
 
@@ -141,4 +230,28 @@ final class ScreenTimeoutChange extends PowerSettingsChange<$core.int> {
 
   @$core.override
   $core.String toString() => 'screen.timeout = $value';
+}
+
+/// `sleep.power_key` changed.
+final class SleepPowerKeyChange extends PowerSettingsChange<SleepPowerKey> {
+  const SleepPowerKeyChange(super.value);
+
+  @$core.override
+  $core.String toString() => 'sleep.power_key = $value';
+}
+
+/// `sleep.suspend` changed.
+final class SleepSuspendChange extends PowerSettingsChange<$core.bool> {
+  const SleepSuspendChange(super.value);
+
+  @$core.override
+  $core.String toString() => 'sleep.suspend = $value';
+}
+
+/// `sleep.when_idle` changed.
+final class SleepWhenIdleChange extends PowerSettingsChange<$core.bool> {
+  const SleepWhenIdleChange(super.value);
+
+  @$core.override
+  $core.String toString() => 'sleep.when_idle = $value';
 }

@@ -27,6 +27,8 @@ import 'package:mechanix_settings/features/controller/blocs/controller_bloc.dart
 import 'package:mechanix_settings/features/controller/data/repositories/controller_repository.dart';
 import 'package:mechanix_settings/features/developer/blocs/developer_bloc.dart';
 import 'package:mechanix_settings/features/developer/data/repositories/developer_repository.dart';
+import 'package:mechanix_settings/features/sleep/blocs/sleep_bloc.dart';
+import 'package:mechanix_settings/features/sleep/data/sleep_repository.dart';
 import 'package:mechanix_settings/features/performance/blocs/performance_bloc.dart';
 import 'package:mechanix_settings/features/performance/blocs/performance_event.dart';
 import 'package:mechanix_settings/features/performance/data/repositories/performance_repository.dart';
@@ -117,6 +119,11 @@ class AppBlocs extends StatelessWidget {
           create: (context) =>
               DeveloperBloc(context.read<DeveloperRepository>())
                 ..add(const DeveloperStarted()),
+        ),
+        BlocProvider<SleepBloc>(
+          create: (context) =>
+              SleepBloc(context.read<SleepRepository>())
+                ..add(const SleepStarted()),
         ),
         BlocProvider<LockScreenBloc>(
           create: (context) =>

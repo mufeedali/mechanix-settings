@@ -163,6 +163,19 @@ class SettingsMenuScreenState extends State<SettingsMenuScreen> {
                     ),
 
                   SectionItem(
+                    title: AppLocalizations.of(context)!.sleep,
+                    titleStyle: Theme.of(context).textTheme.bodyLarge,
+                    leading: const Icon(
+                      Icons.bedtime_outlined,
+                      size: 24,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                    onTap: () {
+                      Navigator.of(context).pushNamed(AppRoutes.sleep);
+                    },
+                  ),
+
+                  SectionItem(
                     title: AppLocalizations.of(context)!.lockScreen,
                     titleStyle: Theme.of(context).textTheme.bodyLarge,
                     leading: const Icon(
