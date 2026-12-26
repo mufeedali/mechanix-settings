@@ -3,12 +3,16 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mechanix_settings/core/constants/icons.dart';
+import 'package:mechanix_settings/core/utils/hardware_model.dart';
 import 'package:mechanix_settings/features/bluetooth/blocs/bluetooth_bloc.dart';
 import 'package:mechanix_settings/l10n/app_localizations.dart';
 import 'package:widgets/widgets.dart';
 
 class AboutDeviceScreen extends StatelessWidget {
-  const AboutDeviceScreen({super.key});
+  const AboutDeviceScreen({super.key, this.hardwareModel = readHardwareModel});
+
+  /// Looks up the model shown as the device type; null hides the row.
+  final Future<String?> Function() hardwareModel;
 
   void _openEditDeviceNameBottomSheet(
     BuildContext context,
@@ -123,28 +127,8 @@ class AboutDeviceScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
 
-                    // Device type
-                    MechanixListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 18,
-                        horizontal: 24,
-                      ),
-                      labelText: l10n.deviceType,
-                      trailingWidgets: [
-                        ImageIcon(
-                          const AssetImage(SettingIcons.comet),
-                          size: 20,
-                          color: theme.colorScheme.onPrimary,
-                        ),
-                        Text(
-                          l10n.cometType.toUpperCase(),
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: theme.colorScheme.onPrimaryFixed,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
+                    // Device type: this device's model, when known
+                    _DeviceModelTile(hardwareModel: hardwareModel),
 
                     // Device Discoverable
                     MechanixListTile(
@@ -287,6 +271,50 @@ class _EditDeviceNameBottomSheetState
           );
         },
       ),
+    );
+  }
+}
+
+class _DeviceModelTile extends StatefulWidget {
+  const _DeviceModelTile({required this.hardwareModel});
+
+  final Future<String?> Function() hardwareModel;
+
+  @override
+  State<_DeviceModelTile> createState() => _DeviceModelTileState();
+}
+
+class _DeviceModelTileState extends State<_DeviceModelTile> {
+  late final Future<String?> _model = widget.hardwareModel();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return FutureBuilder<String?>(
+      future: _model,
+      builder: (context, snapshot) {
+        final model = snapshot.data;
+        if (model == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: MechanixListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 18,
+              horizontal: 24,
+            ),
+            labelText: l10n.deviceType,
+            trailingWidgets: [
+              Text(
+                model.toUpperCase(),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.onPrimaryFixed,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
