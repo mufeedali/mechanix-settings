@@ -12,6 +12,10 @@ import 'package:mechanix_settings/features/bluetooth/presentation/screens/about_
 import 'package:mechanix_settings/l10n/app_localizations.dart';
 import '../helpers/bluetooth_test_helpers.dart';
 
+Future<String?> _model() async => 'Retroid Pocket 6';
+
+Future<String?> _noModel() async => null;
+
 void main() {
   late MockBluetoothBloc mockBluetoothBloc;
 
@@ -41,7 +45,7 @@ void main() {
         createBluetoothTestWidget(
           bluetoothBloc: mockBluetoothBloc,
           navigatorObserver: navigatorObserver,
-          child: const AboutDeviceScreen(),
+          child: const AboutDeviceScreen(hardwareModel: _model),
         ),
       );
       await tester.pumpAndSettle();
@@ -58,7 +62,7 @@ void main() {
 
       // Device Type
       expect(find.text(l10n.deviceType), findsOneWidget);
-      expect(find.text(l10n.cometType.toUpperCase()), findsOneWidget);
+      expect(find.text('RETROID POCKET 6'), findsOneWidget);
 
       // Discoverable
       expect(find.text(l10n.deviceDiscoverable), findsOneWidget);
@@ -94,7 +98,7 @@ void main() {
         await tester.pumpWidget(
           createBluetoothTestWidget(
             bluetoothBloc: mockBluetoothBloc,
-            child: const AboutDeviceScreen(),
+            child: const AboutDeviceScreen(hardwareModel: _model),
           ),
         );
         await tester.pumpAndSettle();
@@ -123,7 +127,7 @@ void main() {
         await tester.pumpWidget(
           createBluetoothTestWidget(
             bluetoothBloc: mockBluetoothBloc,
-            child: const AboutDeviceScreen(),
+            child: const AboutDeviceScreen(hardwareModel: _model),
           ),
         );
         await tester.pumpAndSettle();
@@ -153,7 +157,7 @@ void main() {
       await tester.pumpWidget(
         createBluetoothTestWidget(
           bluetoothBloc: mockBluetoothBloc,
-          child: const AboutDeviceScreen(),
+          child: const AboutDeviceScreen(hardwareModel: _model),
         ),
       );
       await tester.pumpAndSettle();
@@ -214,7 +218,7 @@ void main() {
         await tester.pumpWidget(
           createBluetoothTestWidget(
             bluetoothBloc: mockBluetoothBloc,
-            child: const AboutDeviceScreen(),
+            child: const AboutDeviceScreen(hardwareModel: _model),
           ),
         );
         await tester.pumpAndSettle();
@@ -263,7 +267,7 @@ void main() {
       await tester.pumpWidget(
         createBluetoothTestWidget(
           bluetoothBloc: mockBluetoothBloc,
-          child: const AboutDeviceScreen(),
+          child: const AboutDeviceScreen(hardwareModel: _model),
         ),
       );
       await tester.pumpAndSettle();
@@ -300,7 +304,10 @@ void main() {
           child: Builder(
             builder: (context) => TextButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AboutDeviceScreen()),
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const AboutDeviceScreen(hardwareModel: _model),
+                ),
               ),
               child: const Text('bluetooth page'),
             ),
@@ -371,6 +378,25 @@ void main() {
 
       expect(find.byType(AboutDeviceScreen), findsOneWidget);
       expect(find.text('renamed'), findsOneWidget);
+    });
+
+    testWidgets('hides the device type when the model is unknown', (
+      tester,
+    ) async {
+      when(() => mockBluetoothBloc.state).thenReturn(
+        const BluetoothState(isBluetoothOn: true, localDeviceName: 'RP6'),
+      );
+      await tester.pumpWidget(
+        createBluetoothTestWidget(
+          bluetoothBloc: mockBluetoothBloc,
+          navigatorObserver: MockNavigatorObserver(),
+          child: const AboutDeviceScreen(hardwareModel: _noModel),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.byType(AboutDeviceScreen));
+      expect(find.text(AppLocalizations.of(context)!.deviceType), findsNothing);
     });
   });
 }
