@@ -2164,6 +2164,78 @@ abstract class AppLocalizations {
   /// **'Failed to change the controller type.'**
   String get controllerSetFailed;
 
+  /// No description provided for @developer.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developer;
+
+  /// No description provided for @developerUsbMode.
+  ///
+  /// In en, this message translates to:
+  /// **'USB mode'**
+  String get developerUsbMode;
+
+  /// No description provided for @developerUsbModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What this device is to a computer it\'s plugged into, until it restarts.'**
+  String get developerUsbModeHint;
+
+  /// No description provided for @developerUsbNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network (SSH)'**
+  String get developerUsbNetwork;
+
+  /// No description provided for @developerUsbTethering.
+  ///
+  /// In en, this message translates to:
+  /// **'Share internet'**
+  String get developerUsbTethering;
+
+  /// No description provided for @developerUsbFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'File transfer'**
+  String get developerUsbFiles;
+
+  /// No description provided for @developerUsbCharging.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging only'**
+  String get developerUsbCharging;
+
+  /// No description provided for @developerUsbHost.
+  ///
+  /// In en, this message translates to:
+  /// **'USB host'**
+  String get developerUsbHost;
+
+  /// No description provided for @developerSsh.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH server'**
+  String get developerSsh;
+
+  /// No description provided for @developerSshHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets other computers sign in to this one. Changing it asks for an administrator\'s password.'**
+  String get developerSshHint;
+
+  /// No description provided for @developerNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The setting was not changed.'**
+  String get developerNotAuthorized;
+
+  /// No description provided for @developerSetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change the setting.'**
+  String get developerSetFailed;
+
   /// No description provided for @lockScreen.
   ///
   /// In en, this message translates to:
