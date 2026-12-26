@@ -8,5 +8,6 @@ class AppRoutes {
   static const lighting = '/lighting';
   static const lockScreen = '/lock-screen';
   static const performance = '/performance';
+  static const controller = '/controller';
 }
 

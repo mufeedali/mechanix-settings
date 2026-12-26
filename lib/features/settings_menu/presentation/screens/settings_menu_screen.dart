@@ -16,6 +16,7 @@ import 'package:mechanix_settings/features/date_time/presentation/screens/date_t
 import 'package:mechanix_settings/features/display/presentation/screens/display_screen.dart';
 import 'package:mechanix_settings/features/battery/presentation/screens/battery_screen.dart';
 import 'package:mechanix_settings/features/lighting/blocs/lighting_bloc.dart';
+import 'package:mechanix_settings/features/controller/blocs/controller_bloc.dart';
 import 'package:mechanix_settings/features/performance/blocs/performance_bloc.dart';
 import 'package:mechanix_settings/l10n/app_localizations.dart';
 
@@ -130,6 +131,20 @@ class SettingsMenuScreenState extends State<SettingsMenuScreen> {
                       ),
                       onTap: () {
                         Navigator.of(context).pushNamed(AppRoutes.lighting);
+                      },
+                    ),
+
+                  if (context.select((ControllerBloc b) => b.state.available))
+                    SectionItem(
+                      title: AppLocalizations.of(context)!.controller,
+                      titleStyle: Theme.of(context).textTheme.bodyLarge,
+                      leading: const Icon(
+                        Icons.sports_esports_outlined,
+                        size: 24,
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                      onTap: () {
+                        Navigator.of(context).pushNamed(AppRoutes.controller);
                       },
                     ),
 
