@@ -745,6 +745,30 @@
   "screenOffTwoMinutes": "2 minutes",
   "screenOffFiveMinutes": "5 minutes",
   "screenOffNever": "Never",
+  "lockScreen": "Lock screen",
+  "lockScreenPin": "PIN",
+  "lockScreenPinOff": "Off",
+  "lockScreenPinDigits": "{count} digits",
+  "@lockScreenPinDigits": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "lockScreenSetPin": "Set a PIN",
+  "lockScreenChangePin": "Change PIN",
+  "lockScreenRemovePin": "Remove PIN",
+  "lockScreenPinHint": "Unlock with a 4 or 6 digit PIN instead of your password. Changing it asks for your password.",
+  "lockScreenAutoSubmit": "Unlock when the PIN is complete",
+  "lockScreenAutoSubmitHint": "Check the PIN as soon as its last digit is typed.",
+  "lockScreenUnavailable": "The PIN can't be changed on this device.",
+  "lockScreenEnterPin": "Enter a new PIN",
+  "lockScreenConfirmPin": "Confirm the PIN",
+  "lockScreenPinLengthHint": "4 or 6 digits",
+  "lockScreenPinMismatch": "The PINs don't match",
+  "lockScreenNotAuthorized": "The PIN was not changed.",
+  "lockScreenInvalidPin": "A PIN is 4 or 6 digits.",
+  "lockScreenChangeFailed": "Failed to change the PIN.",
+  "lockScreenSettingFailed": "Failed to update the lock screen setting.",
   "screenOffMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "@screenOffMinutes": {
     "placeholders": {

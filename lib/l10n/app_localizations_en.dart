@@ -1095,6 +1095,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenOffNever => 'Never';
 
   @override
+  String get lockScreen => 'Lock screen';
+
+  @override
+  String get lockScreenPin => 'PIN';
+
+  @override
+  String get lockScreenPinOff => 'Off';
+
+  @override
+  String lockScreenPinDigits(int count) {
+    return '$count digits';
+  }
+
+  @override
+  String get lockScreenSetPin => 'Set a PIN';
+
+  @override
+  String get lockScreenChangePin => 'Change PIN';
+
+  @override
+  String get lockScreenRemovePin => 'Remove PIN';
+
+  @override
+  String get lockScreenPinHint =>
+      'Unlock with a 4 or 6 digit PIN instead of your password. Changing it asks for your password.';
+
+  @override
+  String get lockScreenAutoSubmit => 'Unlock when the PIN is complete';
+
+  @override
+  String get lockScreenAutoSubmitHint =>
+      'Check the PIN as soon as its last digit is typed.';
+
+  @override
+  String get lockScreenUnavailable =>
+      'The PIN can\'t be changed on this device.';
+
+  @override
+  String get lockScreenEnterPin => 'Enter a new PIN';
+
+  @override
+  String get lockScreenConfirmPin => 'Confirm the PIN';
+
+  @override
+  String get lockScreenPinLengthHint => '4 or 6 digits';
+
+  @override
+  String get lockScreenPinMismatch => 'The PINs don\'t match';
+
+  @override
+  String get lockScreenNotAuthorized => 'The PIN was not changed.';
+
+  @override
+  String get lockScreenInvalidPin => 'A PIN is 4 or 6 digits.';
+
+  @override
+  String get lockScreenChangeFailed => 'Failed to change the PIN.';
+
+  @override
+  String get lockScreenSettingFailed =>
+      'Failed to update the lock screen setting.';
+
+  @override
   String screenOffMinutes(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
