@@ -1127,6 +1127,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lightingColor => 'Color';
 
   @override
+  String get lightingEffect => 'Effect';
+
+  @override
+  String get lightingFirstColor => 'First color';
+
+  @override
+  String get lightingSecondColor => 'Second color';
+
+  @override
+  String get lightingSpeed => 'Speed';
+
+  @override
+  String lightingLight(int index, int count) {
+    return 'Light $index of $count';
+  }
+
+  @override
+  String get lightingAnimatedBattery =>
+      'Moving effects use a little more battery while the lights are on.';
+
+  @override
+  String get lightingEffectSolid => 'Solid';
+
+  @override
+  String get lightingEffectSolidHint => 'One color';
+
+  @override
+  String get lightingEffectSegments => 'Per light';
+
+  @override
+  String get lightingEffectSegmentsHint =>
+      'A color for each light round the stick';
+
+  @override
+  String get lightingEffectGradient => 'Gradient';
+
+  @override
+  String get lightingEffectGradientHint => 'Two colors blended round the stick';
+
+  @override
+  String get lightingEffectBreathing => 'Breathing';
+
+  @override
+  String get lightingEffectBreathingHint => 'One color fading in and out';
+
+  @override
+  String get lightingEffectShift => 'Color shift';
+
+  @override
+  String get lightingEffectShiftHint => 'Blends between two colors';
+
+  @override
+  String get lightingEffectWave => 'Wave';
+
+  @override
+  String get lightingEffectWaveHint => 'Two colors travelling round the stick';
+
+  @override
+  String get lightingEffectRainbow => 'Rainbow';
+
+  @override
+  String get lightingEffectRainbowHint =>
+      'Every color travelling round the stick';
+
+  @override
+  String get lightingEffectCustom => 'Custom';
+
+  @override
+  String get lightingEffectCustomHint =>
+      'A custom animation set outside Settings';
+
+  @override
   String get failedToGetLighting => 'Couldn\'t read the lighting settings';
 
   @override

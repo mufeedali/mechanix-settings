@@ -1,5 +1,6 @@
 import 'package:dbus/dbus.dart';
 import 'package:equatable/equatable.dart';
+import 'package:mechanix_settings/features/lighting/data/models/lighting_effect.dart';
 
 enum LightingStatus { initial, loading, loaded, unavailable, error }
 
@@ -10,28 +11,36 @@ class LightingZone extends Equatable {
   final String id;
   final String label;
 
-  /// 0xRRGGBB.
-  final int color;
-
   /// 0-255.
   final int brightness;
+  final LightingEffect effect;
+
+  /// Where each segment sits, 0.0-1.0 clockwise from the top, in the order effects list
+  /// colours.
+  final List<double> segments;
 
   const LightingZone({
     required this.id,
     required this.label,
-    required this.color,
     required this.brightness,
+    required this.effect,
+    this.segments = const [0.0],
   });
 
-  LightingZone copyWith({int? color, int? brightness}) => LightingZone(
-    id: id,
-    label: label,
-    color: color ?? this.color,
-    brightness: brightness ?? this.brightness,
-  );
+  /// The colour that stands for the zone.
+  int get color => effect.primary;
+
+  LightingZone copyWith({int? brightness, LightingEffect? effect}) =>
+      LightingZone(
+        id: id,
+        label: label,
+        brightness: brightness ?? this.brightness,
+        effect: effect ?? this.effect,
+        segments: segments,
+      );
 
   @override
-  List<Object?> get props => [id, label, color, brightness];
+  List<Object?> get props => [id, label, brightness, effect, segments];
 }
 
 /// The LED service's state, as `dev.mufeed.Uru.Leds1` reports it.
@@ -62,6 +71,26 @@ class LightingSettings extends Equatable {
       return value is DBusBoolean ? value.value : fallback;
     }
 
+    final effects = <String, String>{};
+    final rawEffects = properties['Effects'];
+    if (rawEffects is DBusDict) {
+      rawEffects.children.forEach((k, v) {
+        if (k is DBusString && v is DBusString) effects[k.value] = v.value;
+      });
+    }
+    final positions = <String, List<double>>{};
+    final rawPositions = properties['SegmentPositions'];
+    if (rawPositions is DBusDict) {
+      rawPositions.children.forEach((k, v) {
+        if (k is DBusString && v is DBusArray) {
+          positions[k.value] = [
+            for (final d in v.children)
+              if (d is DBusDouble) d.value,
+          ];
+        }
+      });
+    }
+
     final zones = <LightingZone>[];
     final raw = properties['Zones'];
     if (raw is DBusArray) {
@@ -72,12 +101,20 @@ class LightingSettings extends Equatable {
             label is DBusString &&
             color is DBusUint32 &&
             brightness is DBusByte) {
+          final json = effects[id.value];
+          final segments = positions[id.value];
           zones.add(
             LightingZone(
               id: id.value,
               label: label.value,
-              color: color.value & 0xFFFFFF,
               brightness: brightness.value,
+              // A service without effects reports only the colour.
+              effect: json != null
+                  ? LightingEffect.fromJson(json)
+                  : LightingEffect.solid(color.value),
+              segments: segments == null || segments.isEmpty
+                  ? const [0.0]
+                  : segments,
             ),
           );
         }
@@ -107,16 +144,19 @@ class LightingSettings extends Equatable {
   );
 
   /// The zone, with the change applied; while linked, every zone takes it (as the service does).
-  LightingSettings withZone(String id, {int? color, int? brightness}) =>
-      copyWith(
-        zones: [
-          for (final zone in zones)
-            if (linked || zone.id == id)
-              zone.copyWith(color: color, brightness: brightness)
-            else
-              zone,
-        ],
-      );
+  LightingSettings withZone(
+    String id, {
+    int? brightness,
+    LightingEffect? effect,
+  }) => copyWith(
+    zones: [
+      for (final zone in zones)
+        if (linked || zone.id == id)
+          zone.copyWith(brightness: brightness, effect: effect)
+        else
+          zone,
+    ],
+  );
 
   @override
   List<Object?> get props => [available, enabled, linked, followDisplay, zones];

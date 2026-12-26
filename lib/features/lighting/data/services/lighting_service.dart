@@ -52,9 +52,14 @@ class LightingService {
   Future<void> setFollowDisplay(bool follow) =>
       _call('SetFollowDisplay', [DBusBoolean(follow)]);
 
-  Future<void> setZone(String id, int color, int brightness) => _call(
-    'SetZone',
-    [DBusString(id), DBusUint32(color & 0xFFFFFF), DBusByte(brightness)],
+  /// The zone's effect, as the service's JSON (every zone's while linked).
+  Future<void> setEffect(String id, String effectJson) =>
+      _call('SetEffect', [DBusString(id), DBusString(effectJson)]);
+
+  /// The zone's brightness, 0-255 (every zone's while linked).
+  Future<void> setBrightness(String id, int brightness) => _call(
+    'SetBrightness',
+    [DBusString(id), DBusByte(brightness.clamp(0, 255))],
   );
 
   Future<void> _call(String method, List<DBusValue> args) => _remote.callMethod(

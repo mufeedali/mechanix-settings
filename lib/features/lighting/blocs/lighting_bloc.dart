@@ -40,7 +40,8 @@ class LightingBloc extends Bloc<LightingEvent, LightingState> {
         () => _repository.setFollowDisplay(e.follow),
       ),
     );
-    on<LightingZoneChanged>(_onZoneChanged);
+    on<LightingEffectChanged>(_onEffectChanged);
+    on<LightingBrightnessChanged>(_onBrightnessChanged);
   }
 
   Future<void> _onStarted(
@@ -86,21 +87,32 @@ class LightingBloc extends Bloc<LightingEvent, LightingState> {
     }
   }
 
-  Future<void> _onZoneChanged(
-    LightingZoneChanged event,
+  Future<void> _onEffectChanged(
+    LightingEffectChanged event,
     Emitter<LightingState> emit,
   ) {
-    final next = state.settings.withZone(
-      event.zone,
-      color: event.color,
-      brightness: event.brightness,
-    );
-    final zone = next.zones.where((z) => z.id == event.zone).firstOrNull;
-    if (zone == null) return Future.value();
+    if (!state.settings.zones.any((z) => z.id == event.zone)) {
+      return Future.value();
+    }
     return _update(
       emit,
-      next,
-      () => _repository.setZone(zone.id, zone.color, zone.brightness),
+      state.settings.withZone(event.zone, effect: event.effect),
+      () => _repository.setEffect(event.zone, event.effect),
+    );
+  }
+
+  Future<void> _onBrightnessChanged(
+    LightingBrightnessChanged event,
+    Emitter<LightingState> emit,
+  ) {
+    if (!state.settings.zones.any((z) => z.id == event.zone)) {
+      return Future.value();
+    }
+    final brightness = event.brightness.clamp(0, 255);
+    return _update(
+      emit,
+      state.settings.withZone(event.zone, brightness: brightness),
+      () => _repository.setBrightness(event.zone, brightness),
     );
   }
 
@@ -139,7 +151,7 @@ class LightingBloc extends Bloc<LightingEvent, LightingState> {
       linked: true,
       zones: [
         for (final zone in settings.zones)
-          zone.copyWith(color: first.color, brightness: first.brightness),
+          zone.copyWith(effect: first.effect, brightness: first.brightness),
       ],
     );
   }

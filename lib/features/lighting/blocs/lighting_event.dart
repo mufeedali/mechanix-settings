@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:mechanix_settings/features/lighting/data/models/lighting_effect.dart';
 
 abstract class LightingEvent extends Equatable {
   const LightingEvent();
@@ -44,14 +45,24 @@ class LightingFollowDisplayChanged extends LightingEvent {
   List<Object?> get props => [follow];
 }
 
-/// A zone's colour (0xRRGGBB) and/or brightness (0-255).
-class LightingZoneChanged extends LightingEvent {
+/// A zone's effect (every zone's while linked).
+class LightingEffectChanged extends LightingEvent {
   final String zone;
-  final int? color;
-  final int? brightness;
+  final LightingEffect effect;
 
-  const LightingZoneChanged(this.zone, {this.color, this.brightness});
+  const LightingEffectChanged(this.zone, this.effect);
 
   @override
-  List<Object?> get props => [zone, color, brightness];
+  List<Object?> get props => [zone, effect];
+}
+
+/// A zone's brightness, 0-255 (every zone's while linked).
+class LightingBrightnessChanged extends LightingEvent {
+  final String zone;
+  final int brightness;
+
+  const LightingBrightnessChanged(this.zone, this.brightness);
+
+  @override
+  List<Object?> get props => [zone, brightness];
 }
