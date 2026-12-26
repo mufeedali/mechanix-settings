@@ -745,6 +745,19 @@
   "screenOffTwoMinutes": "2 minutes",
   "screenOffFiveMinutes": "5 minutes",
   "screenOffNever": "Never",
+  "performance": "Performance",
+  "performanceProfile": "Profile",
+  "performanceAdvanced": "Advanced",
+  "performanceCpuGovernor": "CPU governor",
+  "performanceCpuScheduler": "CPU scheduler",
+  "performanceManualGpuClock": "Manual GPU clock",
+  "performanceMhz": "{mhz} MHz",
+  "@performanceMhz": {
+    "placeholders": {
+      "mhz": {"type": "int"}
+    }
+  },
+  "performanceSetFailed": "Failed to change the performance setting.",
   "lockScreen": "Lock screen",
   "lockScreenPin": "PIN",
   "lockScreenPinOff": "Off",

@@ -2062,6 +2062,54 @@ abstract class AppLocalizations {
   /// **'Never'**
   String get screenOffNever;
 
+  /// No description provided for @performance.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get performance;
+
+  /// No description provided for @performanceProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get performanceProfile;
+
+  /// No description provided for @performanceAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get performanceAdvanced;
+
+  /// No description provided for @performanceCpuGovernor.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU governor'**
+  String get performanceCpuGovernor;
+
+  /// No description provided for @performanceCpuScheduler.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU scheduler'**
+  String get performanceCpuScheduler;
+
+  /// No description provided for @performanceManualGpuClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual GPU clock'**
+  String get performanceManualGpuClock;
+
+  /// No description provided for @performanceMhz.
+  ///
+  /// In en, this message translates to:
+  /// **'{mhz} MHz'**
+  String performanceMhz(int mhz);
+
+  /// No description provided for @performanceSetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change the performance setting.'**
+  String get performanceSetFailed;
+
   /// No description provided for @lockScreen.
   ///
   /// In en, this message translates to:
