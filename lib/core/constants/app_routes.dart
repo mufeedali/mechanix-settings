@@ -10,5 +10,6 @@ class AppRoutes {
   static const performance = '/performance';
   static const controller = '/controller';
   static const developer = '/developer';
+  static const sleep = '/sleep';
 }
 

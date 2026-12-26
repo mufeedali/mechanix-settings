@@ -2236,6 +2236,60 @@ abstract class AppLocalizations {
   /// **'Failed to change the setting.'**
   String get developerSetFailed;
 
+  /// No description provided for @sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get sleep;
+
+  /// No description provided for @sleepPowerKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Power button'**
+  String get sleepPowerKey;
+
+  /// No description provided for @sleepPowerKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What a press does while the screen is on. Holding it opens the power menu.'**
+  String get sleepPowerKeyHint;
+
+  /// No description provided for @sleepPowerKeyScreenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the screen'**
+  String get sleepPowerKeyScreenOff;
+
+  /// No description provided for @sleepPowerKeySleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get sleepPowerKeySleep;
+
+  /// No description provided for @sleepWhenIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep when idle'**
+  String get sleepWhenIdle;
+
+  /// No description provided for @sleepWhenIdleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleeps once the screen has turned off and locked. Off, it only locks and turns the screen off, and apps keep running.'**
+  String get sleepWhenIdleHint;
+
+  /// No description provided for @sleepNoSuspendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This device doesn\'t suspend: sleeping locks it and turns the screen off.'**
+  String get sleepNoSuspendHint;
+
+  /// No description provided for @sleepSetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change the sleep setting.'**
+  String get sleepSetFailed;
+
   /// No description provided for @lockScreen.
   ///
   /// In en, this message translates to:
