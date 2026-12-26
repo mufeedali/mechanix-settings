@@ -1150,6 +1150,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controllerSetFailed => 'Failed to change the controller type.';
 
   @override
+  String get developer => 'Developer';
+
+  @override
+  String get developerUsbMode => 'USB mode';
+
+  @override
+  String get developerUsbModeHint =>
+      'What this device is to a computer it\'s plugged into, until it restarts.';
+
+  @override
+  String get developerUsbNetwork => 'Network (SSH)';
+
+  @override
+  String get developerUsbTethering => 'Share internet';
+
+  @override
+  String get developerUsbFiles => 'File transfer';
+
+  @override
+  String get developerUsbCharging => 'Charging only';
+
+  @override
+  String get developerUsbHost => 'USB host';
+
+  @override
+  String get developerSsh => 'SSH server';
+
+  @override
+  String get developerSshHint =>
+      'Lets other computers sign in to this one. Changing it asks for an administrator\'s password.';
+
+  @override
+  String get developerNotAuthorized => 'The setting was not changed.';
+
+  @override
+  String get developerSetFailed => 'Failed to change the setting.';
+
+  @override
   String get lockScreen => 'Lock screen';
 
   @override

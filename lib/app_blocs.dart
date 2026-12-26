@@ -25,6 +25,8 @@ import 'package:mechanix_settings/features/lock_screen/blocs/lock_screen_event.d
 import 'package:mechanix_settings/features/lock_screen/data/repositories/lock_screen_repository.dart';
 import 'package:mechanix_settings/features/controller/blocs/controller_bloc.dart';
 import 'package:mechanix_settings/features/controller/data/repositories/controller_repository.dart';
+import 'package:mechanix_settings/features/developer/blocs/developer_bloc.dart';
+import 'package:mechanix_settings/features/developer/data/repositories/developer_repository.dart';
 import 'package:mechanix_settings/features/performance/blocs/performance_bloc.dart';
 import 'package:mechanix_settings/features/performance/blocs/performance_event.dart';
 import 'package:mechanix_settings/features/performance/data/repositories/performance_repository.dart';
@@ -110,6 +112,11 @@ class AppBlocs extends StatelessWidget {
           create: (context) =>
               ControllerBloc(context.read<ControllerRepository>())
                 ..add(const ControllerStarted()),
+        ),
+        BlocProvider<DeveloperBloc>(
+          create: (context) =>
+              DeveloperBloc(context.read<DeveloperRepository>())
+                ..add(const DeveloperStarted()),
         ),
         BlocProvider<LockScreenBloc>(
           create: (context) =>

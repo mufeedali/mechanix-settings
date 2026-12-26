@@ -247,6 +247,19 @@ class SettingsMenuScreenState extends State<SettingsMenuScreen> {
                   ),
 
                   SectionItem(
+                    title: AppLocalizations.of(context)!.developer,
+                    titleStyle: Theme.of(context).textTheme.bodyLarge,
+                    leading: const Icon(
+                      Icons.developer_mode_outlined,
+                      size: 24,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                    onTap: () {
+                      Navigator.of(context).pushNamed(AppRoutes.developer);
+                    },
+                  ),
+
+                  SectionItem(
                     title: AppLocalizations.of(context)!.about,
                     titleStyle: Theme.of(context).textTheme.bodyLarge,
                     leading: const CustomImage(
