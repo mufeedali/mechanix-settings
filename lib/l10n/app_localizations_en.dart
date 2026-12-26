@@ -1095,6 +1095,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenOffNever => 'Never';
 
   @override
+  String get performance => 'Performance';
+
+  @override
+  String get performanceProfile => 'Profile';
+
+  @override
+  String get performanceAdvanced => 'Advanced';
+
+  @override
+  String get performanceCpuGovernor => 'CPU governor';
+
+  @override
+  String get performanceCpuScheduler => 'CPU scheduler';
+
+  @override
+  String get performanceManualGpuClock => 'Manual GPU clock';
+
+  @override
+  String performanceMhz(int mhz) {
+    return '$mhz MHz';
+  }
+
+  @override
+  String get performanceSetFailed =>
+      'Failed to change the performance setting.';
+
+  @override
   String get lockScreen => 'Lock screen';
 
   @override

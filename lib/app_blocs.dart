@@ -23,6 +23,9 @@ import 'package:mechanix_settings/features/lighting/data/repositories/lighting_r
 import 'package:mechanix_settings/features/lock_screen/blocs/lock_screen_bloc.dart';
 import 'package:mechanix_settings/features/lock_screen/blocs/lock_screen_event.dart';
 import 'package:mechanix_settings/features/lock_screen/data/repositories/lock_screen_repository.dart';
+import 'package:mechanix_settings/features/performance/blocs/performance_bloc.dart';
+import 'package:mechanix_settings/features/performance/blocs/performance_event.dart';
+import 'package:mechanix_settings/features/performance/data/repositories/performance_repository.dart';
 import 'package:mechanix_settings/features/sound/blocs/sound_bloc.dart';
 import 'package:mechanix_settings/features/sound/blocs/sound_event.dart';
 import 'package:mechanix_settings/features/sound/data/repositories/sound_repository.dart';
@@ -91,6 +94,13 @@ class AppBlocs extends StatelessWidget {
           create: (context) =>
               LightingBloc(context.read<LightingRepository>())
                 ..add(const LightingStarted()),
+        ),
+        // Not lazy: the settings menu shows Performance only on a device that has it.
+        BlocProvider<PerformanceBloc>(
+          lazy: false,
+          create: (context) =>
+              PerformanceBloc(context.read<PerformanceRepository>())
+                ..add(const PerformanceStarted()),
         ),
         BlocProvider<LockScreenBloc>(
           create: (context) =>
