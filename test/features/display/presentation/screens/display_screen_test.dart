@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mechanix_settings/core/constants/icons.dart';
 import 'package:mechanix_settings/features/display/blocs/display_bloc.dart';
+import 'package:mechanix_settings/features/display/blocs/display_event.dart';
 import 'package:mechanix_settings/features/display/data/repositories/display_repository.dart';
 import 'package:mechanix_settings/features/display/presentation/screens/display_screen.dart';
 import 'package:mechanix_settings/features/display/presentation/screens/screen_off_time_screen.dart';
@@ -30,6 +31,9 @@ void main() {
       () => mockRepository.getAutoBrightness(),
     ).thenAnswer((_) async => true);
     when(() => mockRepository.getScreenTimeout()).thenAnswer((_) async => 30);
+    when(
+      () => mockRepository.getAutoBrightnessAvailable(),
+    ).thenAnswer((_) async => true);
     when(() => mockRepository.setBrightness(any())).thenAnswer((_) async {});
     displayBloc = DisplayBloc(mockRepository);
   });
@@ -38,12 +42,12 @@ void main() {
     await displayBloc.close();
   });
 
-  Widget buildTestWidget() {
+  Widget buildTestWidget([DisplayBloc? bloc]) {
     return MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: BlocProvider<DisplayBloc>.value(
-        value: displayBloc,
+        value: bloc ?? displayBloc,
         child: const DisplayScreen(),
       ),
     );
@@ -63,7 +67,7 @@ void main() {
   });
 
   testWidgets(
-    'verify tap on timeout value text ("30 seconds") navigates on first tap',
+    'verify tap on timeout value text ("1 minute") navigates on first tap',
     (tester) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -71,7 +75,7 @@ void main() {
       final BuildContext context = tester.element(find.byType(DisplayScreen));
       final l10n = AppLocalizations.of(context)!;
 
-      await tester.tap(find.text(l10n.screenOffThirtySeconds));
+      await tester.tap(find.text(l10n.screenOffOneMinute));
       await tester.pumpAndSettle();
 
       expect(find.byType(ScreenOffTimeScreen), findsOneWidget);
@@ -98,17 +102,16 @@ void main() {
     expect(find.byType(ScreenOffTimeScreen), findsOneWidget);
   });
 
-  testWidgets(
-    'brightness slider displays initial value and percentage',
-    (tester) async {
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+  testWidgets('brightness slider displays initial value and percentage', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildTestWidget());
+    await tester.pumpAndSettle();
 
-      expect(find.text('50 %'), findsOneWidget);
-      final slider = tester.widget<MechanixSlider>(find.byType(MechanixSlider));
-      expect(slider.value, equals(0.5));
-    },
-  );
+    expect(find.text('50 %'), findsOneWidget);
+    final slider = tester.widget<MechanixSlider>(find.byType(MechanixSlider));
+    expect(slider.value, equals(0.5));
+  });
 
   testWidgets(
     'brightness slider throttles onChanged updates and persists on onChangeEnd',
@@ -144,4 +147,38 @@ void main() {
       verifyNever(() => mockRepository.setBrightness(0.95));
     },
   );
+
+  testWidgets('hides automatic brightness without a light sensor', (
+    tester,
+  ) async {
+    when(
+      () => mockRepository.getAutoBrightnessAvailable(),
+    ).thenAnswer((_) async => false);
+    // Created in the test zone, so its events run on the clock pumpAndSettle drives.
+    final bloc = DisplayBloc(mockRepository)..add(const LoadDisplaySettings());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(buildTestWidget(bloc));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(DisplayScreen));
+    expect(
+      find.text(AppLocalizations.of(context)!.autoBrightness),
+      findsNothing,
+    );
+  });
+
+  testWidgets('shows a timeout set elsewhere', (tester) async {
+    when(() => mockRepository.getScreenTimeout()).thenAnswer((_) async => 600);
+    // Created in the test zone, so its events run on the clock pumpAndSettle drives.
+    final bloc = DisplayBloc(mockRepository)..add(const LoadDisplaySettings());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(buildTestWidget(bloc));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(DisplayScreen));
+    expect(
+      find.text(AppLocalizations.of(context)!.screenOffMinutes(10)),
+      findsOneWidget,
+    );
+  });
 }

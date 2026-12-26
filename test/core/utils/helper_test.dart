@@ -16,8 +16,10 @@ void main() {
       expect(getScreenTimeoutLabel(l10n, 0), l10n.screenOffNever);
     });
 
-    test('falls back to Never for an unsupported timeout', () {
-      expect(getScreenTimeoutLabel(l10n, 45), l10n.screenOffNever);
+    test('labels a timeout set elsewhere by its length', () {
+      expect(getScreenTimeoutLabel(l10n, 45), l10n.screenOffSeconds(45));
+      expect(getScreenTimeoutLabel(l10n, 600), l10n.screenOffMinutes(10));
+      expect(getScreenTimeoutLabel(l10n, 0), l10n.screenOffNever);
     });
   });
 }

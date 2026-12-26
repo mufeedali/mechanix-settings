@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mechanix_settings/core/exceptions/display_exceptions.dart';
 import 'package:mechanix_settings/core/utils/app_logger.dart';
+import 'package:mechanix_settings/features/display/data/models/display_change.dart';
 import 'package:mechanix_settings/features/display/data/models/display_enums.dart';
 import 'package:mechanix_settings/features/display/data/repositories/display_repository.dart';
-import 'package:mechanix_settings/generated/settingsapp.dart';
-import 'package:mxconfig_dart/mxconfig.dart';
 import 'display_event.dart';
 import 'display_state.dart';
 
@@ -27,17 +26,18 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
 
       // Follow changes and write failures made elsewhere until the bloc closes.
       await Future.wait([
-        emit.onEach<SettingsappChange>(
+        emit.onEach<DisplayChange>(
           _displayRepository.changes(),
           onData: (change) {
             switch (change) {
-              case DisplayBrightnessChange(:final value):
-                emit(state.copyWith(brightness: value / 254));
-              case DisplayAutoBrightnessChange(:final value):
+              case BrightnessChange(:final value):
+                emit(state.copyWith(brightness: value));
+              case AutoBrightnessChange(:final value):
                 emit(state.copyWith(isAutoBrightness: value));
-              case DisplayScreenTimeoutChange(:final value):
+              case AutoBrightnessAvailableChange(:final value):
+                emit(state.copyWith(isAutoBrightnessAvailable: value));
+              case ScreenTimeoutChange(:final value):
                 emit(state.copyWith(screenTimeout: value));
-              default:
             }
           },
           onError: (e, stack) => AppLogger.e(
@@ -46,41 +46,17 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
             stack: stack,
           ),
         ),
-        emit.onEach<WriteFailure>(
+        emit.onEach<ScreenTimeoutChange>(
           _displayRepository.watchWriteFailed(),
-          onData: (failure) {
-            AppLogger.e("DisplayBloc: Write failure: ${failure.error}");
-            for (final change in failure.current) {
-              switch (SettingsappChange.from(change)) {
-                case DisplayBrightnessChange(:final value):
-                  emit(
-                    state.copyWith(
-                      status: DisplayStatus.error,
-                      error: DisplayError.setBrightnessFailed,
-                      brightness: value / 254,
-                    ),
-                  );
-                case DisplayAutoBrightnessChange(:final value):
-                  emit(
-                    state.copyWith(
-                      status: DisplayStatus.error,
-                      error: DisplayError.setAutoBrightnessFailed,
-                      isAutoBrightness: value,
-                    ),
-                  );
-                case DisplayScreenTimeoutChange(:final value):
-                  emit(
-                    state.copyWith(
-                      status: DisplayStatus.error,
-                      error: DisplayError.setScreenTimeoutFailed,
-                      screenTimeout: value,
-                    ),
-                  );
-                default:
-                  // Ignore non-display changes from the shared namespace.
-                  break;
-              }
-            }
+          onData: (current) {
+            AppLogger.e("DisplayBloc: Screen timeout write failed");
+            emit(
+              state.copyWith(
+                status: DisplayStatus.error,
+                error: DisplayError.setScreenTimeoutFailed,
+                screenTimeout: current.value,
+              ),
+            );
           },
           onError: (e, stack) => AppLogger.e(
             "DisplayBloc: Error watching write failures",
@@ -125,6 +101,8 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
     DisplayError? loadError;
     double? brightness;
     bool? autoBrightness;
+    final autoBrightnessAvailable = await _displayRepository
+        .getAutoBrightnessAvailable();
     int? screenTimeout;
 
     // Brightness
@@ -188,6 +166,7 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
       state.copyWith(
         brightness: brightness,
         isAutoBrightness: autoBrightness,
+        isAutoBrightnessAvailable: autoBrightnessAvailable,
         screenTimeout: screenTimeout,
         status: loadError == null ? DisplayStatus.loaded : DisplayStatus.error,
         error: loadError,

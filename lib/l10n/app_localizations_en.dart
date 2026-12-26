@@ -1095,6 +1095,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenOffNever => 'Never';
 
   @override
+  String screenOffMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String screenOffSeconds(int count) {
+    return '$count seconds';
+  }
+
+  @override
   String get failedToGetDisplaySettings =>
       'Failed to retrieve display settings.';
 

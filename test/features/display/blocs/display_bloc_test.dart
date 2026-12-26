@@ -1,17 +1,15 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mechanix_settings/core/exceptions/display_exceptions.dart';
+import 'package:mechanix_settings/features/display/data/models/display_change.dart';
 import 'package:mechanix_settings/features/display/data/models/display_enums.dart';
 import 'package:mechanix_settings/features/display/data/repositories/display_repository.dart';
 import 'package:mechanix_settings/features/display/blocs/display_bloc.dart';
 import 'package:mechanix_settings/features/display/blocs/display_event.dart';
 import 'package:mechanix_settings/features/display/blocs/display_state.dart';
-import 'package:mechanix_settings/generated/settingsapp.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mxconfig_dart/mxconfig.dart';
 
 class MockDisplayRepository extends Mock implements DisplayRepository {}
 
@@ -21,10 +19,15 @@ void main() {
 
   setUp(() {
     mockRepository = MockDisplayRepository();
-    when(() => mockRepository.changes()).thenAnswer((_) => const Stream.empty());
+    when(
+      () => mockRepository.changes(),
+    ).thenAnswer((_) => const Stream.empty());
     when(
       () => mockRepository.watchWriteFailed(),
     ).thenAnswer((_) => const Stream.empty());
+    when(
+      () => mockRepository.getAutoBrightnessAvailable(),
+    ).thenAnswer((_) async => true);
     displayBloc = DisplayBloc(mockRepository);
   });
 
@@ -36,7 +39,7 @@ void main() {
     test('initial state is correct', () {
       expect(displayBloc.state.brightness, equals(0.5));
       expect(displayBloc.state.isAutoBrightness, isTrue);
-      expect(displayBloc.state.screenTimeout, equals(30));
+      expect(displayBloc.state.screenTimeout, equals(60));
       expect(displayBloc.state.status, equals(DisplayStatus.initial));
       expect(displayBloc.state.error, isNull);
     });
@@ -305,84 +308,73 @@ void main() {
     );
   });
 
-  group('WatchWriteFailed', () {
-    const libPath = '/home/batman/Work/mxconfig/target/release/libmxconfig.so';
-    late Directory tempDir;
-    late Settings settings;
+  group('Changes made elsewhere', () {
+    late StreamController<DisplayChange> changes;
+    late StreamController<ScreenTimeoutChange> failures;
 
-    setUp(() async {
-      tempDir = Directory.systemTemp.createTempSync();
-      settings = await Settings.openIn(
-        userDir: tempDir.path,
-        schemaToml: schema,
-        libraryPath: File(libPath).existsSync() ? libPath : null,
-      );
-    });
-
-    tearDown(() {
-      settings.dispose();
-      try {
-        tempDir.deleteSync(recursive: true);
-      } catch (_) {}
-    });
-
-    test('propagates brightness write failure to the bloc', () async {
-      final failureController = StreamController<WriteFailure>();
-      addTearDown(failureController.close);
-
+    setUp(() {
+      changes = StreamController<DisplayChange>();
+      failures = StreamController<ScreenTimeoutChange>();
       when(() => mockRepository.init()).thenAnswer((_) async {});
+      when(() => mockRepository.changes()).thenAnswer((_) => changes.stream);
       when(
         () => mockRepository.watchWriteFailed(),
-      ).thenAnswer((_) => failureController.stream);
+      ).thenAnswer((_) => failures.stream);
       when(() => mockRepository.getBrightness()).thenAnswer((_) async => 0.5);
       when(
         () => mockRepository.getAutoBrightness(),
       ).thenAnswer((_) async => true);
       when(() => mockRepository.getScreenTimeout()).thenAnswer((_) async => 30);
-
-      displayBloc.add(const DisplayInit());
-      await pumpEventQueue();
-
-      final failureFuture = settings.watchWriteFailed().first;
-      settings.setInt('display.brightness', 999);
-      final failure = await failureFuture;
-
-      failureController.add(failure);
-      await pumpEventQueue();
-
-      expect(displayBloc.state.status, equals(DisplayStatus.error));
-      expect(displayBloc.state.error, equals(DisplayError.setBrightnessFailed));
-      expect(displayBloc.state.brightness, equals(100 / 254));
     });
 
-    test('propagates screen timeout write failure to the bloc', () async {
-      final failureController = StreamController<WriteFailure>();
-      addTearDown(failureController.close);
+    tearDown(() async {
+      await changes.close();
+      await failures.close();
+    });
 
-      when(() => mockRepository.init()).thenAnswer((_) async {});
-      when(
-        () => mockRepository.watchWriteFailed(),
-      ).thenAnswer((_) => failureController.stream);
-      when(() => mockRepository.getBrightness()).thenAnswer((_) async => 0.5);
-      when(
-        () => mockRepository.getAutoBrightness(),
-      ).thenAnswer((_) async => true);
-      when(() => mockRepository.getScreenTimeout()).thenAnswer((_) async => 30);
-
+    test('follows brightness, auto mode, sensor and timeout changes', () async {
       displayBloc.add(const DisplayInit());
       await pumpEventQueue();
 
-      final failureFuture = settings.watchWriteFailed().first;
-      // timeout must be int, sending wrong type causes a write failure with current value
-      settings.setBool('display.screen_timeout', true);
-      final failure = await failureFuture;
-
-      failureController.add(failure);
+      changes
+        ..add(const BrightnessChange(0.25))
+        ..add(const AutoBrightnessChange(false))
+        ..add(const AutoBrightnessAvailableChange(false))
+        ..add(const ScreenTimeoutChange(0));
       await pumpEventQueue();
 
-      expect(displayBloc.state.status, equals(DisplayStatus.error));
-      expect(displayBloc.state.error, equals(DisplayError.setScreenTimeoutFailed));
-      expect(displayBloc.state.screenTimeout, equals(30));
+      expect(displayBloc.state.brightness, equals(0.25));
+      expect(displayBloc.state.isAutoBrightness, isFalse);
+      expect(displayBloc.state.isAutoBrightnessAvailable, isFalse);
+      expect(displayBloc.state.screenTimeout, equals(0));
+    });
+
+    test(
+      'a failed screen timeout write reports and restores the value',
+      () async {
+        displayBloc.add(const DisplayInit());
+        await pumpEventQueue();
+
+        failures.add(const ScreenTimeoutChange(120));
+        await pumpEventQueue();
+
+        expect(displayBloc.state.status, equals(DisplayStatus.error));
+        expect(
+          displayBloc.state.error,
+          equals(DisplayError.setScreenTimeoutFailed),
+        );
+        expect(displayBloc.state.screenTimeout, equals(120));
+      },
+    );
+
+    test('loads whether automatic brightness is available', () async {
+      when(
+        () => mockRepository.getAutoBrightnessAvailable(),
+      ).thenAnswer((_) async => false);
+      displayBloc.add(const DisplayInit());
+      await pumpEventQueue();
+
+      expect(displayBloc.state.isAutoBrightnessAvailable, isFalse);
     });
   });
 }

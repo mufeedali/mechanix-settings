@@ -1,263 +1,205 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mechanix_settings/core/exceptions/display_exceptions.dart';
+import 'package:mechanix_settings/features/display/data/models/display_change.dart';
 import 'package:mechanix_settings/features/display/data/repositories/display_repository_impl.dart';
-import 'package:mechanix_settings/generated/settingsapp.dart';
-import 'package:mocktail/mocktail.dart';
+import 'package:mechanix_settings/features/display/data/services/brightness_service.dart';
+import 'package:mechanix_settings/features/display/data/services/power_schema.dart';
 import 'package:mxconfig_dart/mxconfig.dart';
+import 'package:mxconfig_dart/testing.dart';
 
-class MockSettingsapp extends Mock implements Settingsapp {}
+/// mxbrightnessd's properties, in memory.
+class FakeBrightnessService implements BrightnessService {
+  double level = 0.5;
+  bool autoMode = true;
+  bool sensor = false;
+  bool fail = false;
+  bool closed = false;
+  final controller = StreamController<DisplayChange>.broadcast();
 
-class MockDisplay extends Mock implements Display {}
+  void _check() {
+    if (fail) throw Exception('mxbrightnessd is gone');
+  }
 
-class MockSettings extends Mock implements Settings {}
+  @override
+  Future<double> brightness() async {
+    _check();
+    return level;
+  }
+
+  @override
+  Future<void> setBrightness(double value) async {
+    _check();
+    level = value;
+  }
+
+  @override
+  Future<bool> auto() async {
+    _check();
+    return autoMode;
+  }
+
+  @override
+  Future<void> setAuto(bool enabled) async {
+    _check();
+    autoMode = enabled;
+  }
+
+  @override
+  Future<bool> autoAvailable() async {
+    _check();
+    return sensor;
+  }
+
+  @override
+  Stream<DisplayChange> changes() => controller.stream;
+
+  @override
+  Future<void> close() async => closed = true;
+}
 
 void main() {
-  late MockSettingsapp mockSettingsapp;
-  late MockDisplay mockDisplay;
-  late MockSettings mockSettings;
+  late Directory tempDir;
+  late FakeBrightnessService brightness;
   late DisplayRepositoryImpl repository;
+  late Settings power;
 
   setUp(() async {
-    mockSettingsapp = MockSettingsapp();
-    mockDisplay = MockDisplay();
-    mockSettings = MockSettings();
-    when(() => mockSettingsapp.display).thenReturn(mockDisplay);
-    when(() => mockSettingsapp.settings).thenReturn(mockSettings);
+    tempDir = Directory.systemTemp.createTempSync('display-repo');
+    power = await openIn(userDir: tempDir.path, schemaToml: powerSchema);
+    brightness = FakeBrightnessService();
     repository = DisplayRepositoryImpl(
-      openSettings: () async => mockSettingsapp,
+      brightness: brightness,
+      openPower: () async => power,
     );
+    await repository.init();
   });
 
-  group('DisplayRepositoryImpl - Initialization', () {
-    test('init opens settings once', () async {
+  tearDown(() async {
+    await repository.close();
+    await brightness.controller.close();
+    try {
+      tempDir.deleteSync(recursive: true);
+    } catch (_) {}
+  });
+
+  group('Initialization', () {
+    test('opens mxpowerd settings once', () async {
       var opens = 0;
-      repository = DisplayRepositoryImpl(
-        openSettings: () async {
+      final repo = DisplayRepositoryImpl(
+        brightness: brightness,
+        openPower: () async {
           opens++;
-          return mockSettingsapp;
+          return power;
         },
       );
-
-      await repository.init();
-      await repository.init();
-
+      await repo.init();
+      await repo.getScreenTimeout();
       expect(opens, equals(1));
     });
 
-    test(
-      'init throws DisplayInitializationException when settings fail to open',
-      () async {
-        repository = DisplayRepositoryImpl(
-          openSettings: () async => throw Exception('open failed'),
-        );
-
-        expect(
-          () => repository.init(),
-          throwsA(isA<DisplayInitializationException>()),
-        );
-      },
-    );
+    test('a failed open throws DisplayInitializationException', () {
+      final repo = DisplayRepositoryImpl(
+        brightness: brightness,
+        openPower: () async => throw Exception('open failed'),
+      );
+      expect(repo.init, throwsA(isA<DisplayInitializationException>()));
+    });
   });
 
-  group('DisplayRepositoryImpl - Brightness', () {
-    setUp(() async => repository.init());
-
-    test('getBrightness scales the setting to 0.0-1.0', () async {
-      when(() => mockDisplay.brightness).thenReturn(127);
-
-      final result = await repository.getBrightness();
-
-      expect(result, equals(127 / 254));
+  group('Brightness', () {
+    test('reads and writes mxbrightnessd', () async {
+      brightness.level = 0.7;
+      expect(await repository.getBrightness(), equals(0.7));
+      await repository.setBrightness(1.4);
+      expect(brightness.level, equals(1.0));
     });
 
-    test('getBrightness throws GetBrightnessException on failure', () async {
-      when(() => mockDisplay.brightness).thenThrow(Exception('get failed'));
+    test('auto mode and light sensor', () async {
+      expect(await repository.getAutoBrightness(), isTrue);
+      await repository.setAutoBrightness(false);
+      expect(brightness.autoMode, isFalse);
+      expect(await repository.getAutoBrightnessAvailable(), isFalse);
+    });
 
+    test('mxbrightnessd failures map to display exceptions', () async {
+      brightness.fail = true;
+      expect(repository.getBrightness, throwsA(isA<GetBrightnessException>()));
       expect(
-        () => repository.getBrightness(),
-        throwsA(isA<GetBrightnessException>()),
-      );
-    });
-
-    test('setBrightness writes the setting on the 0-254 scale', () async {
-      await repository.setBrightness(0.8);
-
-      verify(() => mockDisplay.setBrightness(203)).called(1);
-    });
-
-    test('setBrightness clamps out-of-range values', () async {
-      await repository.setBrightness(1.5);
-
-      verify(() => mockDisplay.setBrightness(254)).called(1);
-    });
-
-    test('setBrightness throws SetBrightnessException on failure', () async {
-      when(
-        () => mockDisplay.setBrightness(any()),
-      ).thenThrow(Exception('set failed'));
-
-      expect(
-        () => repository.setBrightness(0.8),
+        () => repository.setBrightness(0.5),
         throwsA(isA<SetBrightnessException>()),
       );
-    });
-  });
-
-  group('DisplayRepositoryImpl - AutoBrightness', () {
-    setUp(() async => repository.init());
-
-    test('getAutoBrightness returns value from settings', () async {
-      when(() => mockDisplay.autoBrightness).thenReturn(false);
-
-      final result = await repository.getAutoBrightness();
-
-      expect(result, isFalse);
-    });
-
-    test(
-      'getAutoBrightness throws GetAutoBrightnessException on failure',
-      () async {
-        when(() => mockDisplay.autoBrightness).thenThrow(Exception('failed'));
-
-        expect(
-          () => repository.getAutoBrightness(),
-          throwsA(isA<GetAutoBrightnessException>()),
-        );
-      },
-    );
-
-    test('setAutoBrightness writes the setting', () async {
-      await repository.setAutoBrightness(false);
-
-      verify(() => mockDisplay.setAutoBrightness(false)).called(1);
-    });
-
-    test(
-      'setAutoBrightness throws SetAutoBrightnessException on failure',
-      () async {
-        when(
-          () => mockDisplay.setAutoBrightness(any()),
-        ).thenThrow(Exception('set failed'));
-
-        expect(
-          () => repository.setAutoBrightness(false),
-          throwsA(isA<SetAutoBrightnessException>()),
-        );
-      },
-    );
-  });
-
-  group('DisplayRepositoryImpl - ScreenTimeout', () {
-    setUp(() async => repository.init());
-
-    test('getScreenTimeout returns value from settings', () async {
-      when(() => mockDisplay.screenTimeout).thenReturn(45);
-
-      final result = await repository.getScreenTimeout();
-
-      expect(result, equals(45));
-    });
-
-    test(
-      'getScreenTimeout throws GetScreenTimeoutException on failure',
-      () async {
-        when(() => mockDisplay.screenTimeout).thenThrow(Exception('failed'));
-
-        expect(
-          () => repository.getScreenTimeout(),
-          throwsA(isA<GetScreenTimeoutException>()),
-        );
-      },
-    );
-
-    test('setScreenTimeout writes the setting', () async {
-      await repository.setScreenTimeout(60);
-
-      verify(() => mockDisplay.setScreenTimeout(60)).called(1);
-    });
-
-    test(
-      'setScreenTimeout throws SetScreenTimeoutException on failure',
-      () async {
-        when(
-          () => mockDisplay.setScreenTimeout(any()),
-        ).thenThrow(Exception('set failed'));
-
-        expect(
-          () => repository.setScreenTimeout(60),
-          throwsA(isA<SetScreenTimeoutException>()),
-        );
-      },
-    );
-
-    test('a read racing init waits for the same open', () async {
-      var opens = 0;
-      final opened = Completer<Settingsapp>();
-      repository = DisplayRepositoryImpl(
-        openSettings: () {
-          opens++;
-          return opened.future;
-        },
+      expect(
+        repository.getAutoBrightness,
+        throwsA(isA<GetAutoBrightnessException>()),
       );
-      when(() => mockDisplay.screenTimeout).thenReturn(45);
-
-      final init = repository.init();
-      final read = repository.getScreenTimeout();
-      opened.complete(mockSettingsapp);
-
-      await init;
-      expect(await read, equals(45));
-      expect(opens, equals(1));
-    });
-
-    test('a failed open is retried on the next call', () async {
-      var opens = 0;
-      repository = DisplayRepositoryImpl(
-        openSettings: () async {
-          if (opens++ == 0) throw Exception('open failed');
-          return mockSettingsapp;
-        },
+      expect(
+        () => repository.setAutoBrightness(true),
+        throwsA(isA<SetAutoBrightnessException>()),
       );
-      when(() => mockDisplay.screenTimeout).thenReturn(45);
-
-      await expectLater(
-        repository.getScreenTimeout(),
-        throwsA(isA<GetScreenTimeoutException>()),
-      );
-      expect(await repository.getScreenTimeout(), equals(45));
+      // Unknown means offer the switch.
+      expect(await repository.getAutoBrightnessAvailable(), isTrue);
     });
   });
 
-  group('DisplayRepositoryImpl - WatchWriteFailed', () {
-    test('watchWriteFailed forwards the stream from settings', () async {
-      final controller = StreamController<WriteFailure>();
-      when(() => mockSettings.watchWriteFailed())
-          .thenAnswer((_) => controller.stream);
+  group('Screen timeout', () {
+    test("defaults to mxpowerd's 60 seconds", () async {
+      expect(await repository.getScreenTimeout(), equals(60));
+    });
 
-      final stream = repository.watchWriteFailed();
-      final done = expectLater(stream, emitsDone);
+    test('writes screen.timeout and clears keep awake', () async {
+      power.setBool('screen.keep_awake', true);
+      await repository.setScreenTimeout(120);
+      expect(power.getInt('screen.timeout'), equals(120));
+      expect(power.getBool('screen.keep_awake'), isFalse);
+      expect(await repository.getScreenTimeout(), equals(120));
+    });
 
-      await controller.close();
-      await done;
+    test('never is keep awake, keeping the timeout', () async {
+      await repository.setScreenTimeout(300);
+      await repository.setScreenTimeout(0);
+      expect(power.getBool('screen.keep_awake'), isTrue);
+      expect(power.getInt('screen.timeout'), equals(300));
+      expect(await repository.getScreenTimeout(), equals(0));
+    });
+
+    test("clamps to mxpowerd's range", () async {
+      await repository.setScreenTimeout(5);
+      expect(power.getInt('screen.timeout'), equals(10));
+      await repository.setScreenTimeout(7200);
+      expect(power.getInt('screen.timeout'), equals(1800));
     });
   });
 
-  group('DisplayRepositoryImpl - Close', () {
-    test('close disposes settings', () async {
-      await repository.init();
-
-      await repository.close();
-
-      verify(() => mockSettings.dispose()).called(1);
+  group('Changes', () {
+    test('passes on mxbrightnessd changes', () async {
+      final next = repository.changes().first;
+      await pumpEventQueue();
+      brightness.controller.add(const BrightnessChange(0.3));
+      final change = await next;
+      expect(change, isA<BrightnessChange>());
+      expect((change as BrightnessChange).value, equals(0.3));
     });
 
-    test('close throws DisplayCloseException on failure', () async {
-      when(() => mockSettings.dispose()).thenThrow(Exception('close failed'));
-      await repository.init();
-
-      expect(() => repository.close(), throwsA(isA<DisplayCloseException>()));
+    test('reports the effective timeout when keep awake changes', () async {
+      final next = repository.changes().firstWhere(
+        (c) => c is ScreenTimeoutChange,
+      );
+      await pumpEventQueue();
+      power.setBool('screen.keep_awake', true);
+      final change = await next.timeout(const Duration(seconds: 5));
+      expect((change as ScreenTimeoutChange).value, equals(0));
     });
+  });
+
+  test('close releases mxbrightnessd', () async {
+    final repo = DisplayRepositoryImpl(
+      brightness: brightness,
+      openPower: () async => power,
+    );
+    await repo.close();
+    expect(brightness.closed, isTrue);
   });
 }

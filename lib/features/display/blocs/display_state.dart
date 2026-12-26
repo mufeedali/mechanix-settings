@@ -4,6 +4,9 @@ import 'package:mechanix_settings/features/display/data/models/display_enums.dar
 class DisplayState extends Equatable {
   final double brightness;
   final bool isAutoBrightness;
+
+  /// Whether there is a light sensor; without one the page offers no automatic mode.
+  final bool isAutoBrightnessAvailable;
   final int screenTimeout;
   final DisplayStatus status;
   final DisplayError? error;
@@ -11,7 +14,8 @@ class DisplayState extends Equatable {
   const DisplayState({
     this.brightness = 0.5,
     this.isAutoBrightness = true,
-    this.screenTimeout = 30,
+    this.isAutoBrightnessAvailable = true,
+    this.screenTimeout = 60,
     this.status = DisplayStatus.initial,
     this.error,
   });
@@ -19,6 +23,7 @@ class DisplayState extends Equatable {
   DisplayState copyWith({
     double? brightness,
     bool? isAutoBrightness,
+    bool? isAutoBrightnessAvailable,
     int? screenTimeout,
     DisplayStatus? status,
     DisplayError? error,
@@ -26,6 +31,8 @@ class DisplayState extends Equatable {
     return DisplayState(
       brightness: brightness ?? this.brightness,
       isAutoBrightness: isAutoBrightness ?? this.isAutoBrightness,
+      isAutoBrightnessAvailable:
+          isAutoBrightnessAvailable ?? this.isAutoBrightnessAvailable,
       screenTimeout: screenTimeout ?? this.screenTimeout,
       status: status ?? this.status,
       error: error,
@@ -36,6 +43,7 @@ class DisplayState extends Equatable {
   List<Object?> get props => [
     brightness,
     isAutoBrightness,
+    isAutoBrightnessAvailable,
     screenTimeout,
     status,
     error,

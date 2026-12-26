@@ -25,7 +25,7 @@ void main() {
   // The bloc is created inside the test zone so its emits run on the
   // FakeAsync clock that pumpAndSettle drives.
   Future<void> pumpScreen(WidgetTester tester) async {
-    // Initial state has screenTimeout = 30.
+    // Initial state has screenTimeout = 60, mxpowerd's default.
     displayBloc = DisplayBloc(mockRepository);
     addTearDown(displayBloc.close);
 
@@ -69,17 +69,17 @@ void main() {
     expect(dys, orderedEquals([...dys]..sort()));
 
     expect(find.byType(MechanixRadio<int>), findsNWidgets(6));
-    expect(selectedValue(tester), 30);
+    expect(selectedValue(tester), 60);
   });
 
   testWidgets('tapping a row selects that timeout', (tester) async {
     await pumpScreen(tester);
 
-    await tester.tap(find.text(l10n.screenOffOneMinute));
+    await tester.tap(find.text(l10n.screenOffThirtySeconds));
     await tester.pumpAndSettle();
 
-    verify(() => mockRepository.setScreenTimeout(60)).called(1);
-    expect(selectedValue(tester), 60);
+    verify(() => mockRepository.setScreenTimeout(30)).called(1);
+    expect(selectedValue(tester), 30);
   });
 
   testWidgets('tapping the radio selects that timeout', (tester) async {
@@ -100,7 +100,7 @@ void main() {
     displayBloc.add(const SetBrightness(0.8));
     await tester.pumpAndSettle();
 
-    expect(selectedValue(tester), 30);
+    expect(selectedValue(tester), 60);
     expect(find.byType(MechanixAppBar), findsOneWidget);
     expect(find.byType(MechanixRadio<int>), findsNWidgets(6));
   });

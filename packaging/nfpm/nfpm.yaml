@@ -37,6 +37,8 @@ contents:
     dst: /usr/share/applications/org.mechanix.settings.BluetoothSend.desktop
   - src: ./org.mechanix.settings.BluetoothSend.service
     dst: /usr/share/dbus-1/services/org.mechanix.settings.BluetoothSend.service
+  - src: ./packaging/mxconfig/org.mechanix.settings.toml
+    dst: /usr/share/mxconfig/manifests/org.mechanix.settings.toml
   - src: ./assets/desktop_icon.png
     dst: /usr/share/icons/hicolor/48x48/apps/org.mechanix.settings.png
 
