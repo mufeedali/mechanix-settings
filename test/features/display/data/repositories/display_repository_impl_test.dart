@@ -6,6 +6,7 @@ import 'package:mechanix_settings/core/exceptions/display_exceptions.dart';
 import 'package:mechanix_settings/features/display/data/models/display_change.dart';
 import 'package:mechanix_settings/features/display/data/repositories/display_repository_impl.dart';
 import 'package:mechanix_settings/features/display/data/services/brightness_service.dart';
+import 'package:mechanix_settings/generated/comp.dart' show CompSettings;
 import 'package:mechanix_settings/generated/power.dart' show PowerSettings;
 import 'package:mxconfig_dart/testing.dart';
 
@@ -63,16 +64,20 @@ void main() {
   late Directory tempDir;
   late FakeBrightnessService brightness;
   late DisplayRepositoryImpl repository;
+  late CompSettings comp;
   late PowerSettings power;
 
   setUp(() async {
     tempDir = Directory.systemTemp.createTempSync('display-repo');
     await useUserDir(tempDir.path);
     power = await PowerSettings.open();
+    comp = await CompSettings.open();
     brightness = FakeBrightnessService();
     repository = DisplayRepositoryImpl(
       brightness: brightness,
       openPower: () async => power,
+      openComp: () async => comp,
+      hasRefreshChoice: () async => true,
     );
     await repository.init();
   });
@@ -201,5 +206,27 @@ void main() {
     );
     await repo.close();
     expect(brightness.closed, isTrue);
+  });
+
+  group('Smooth motion', () {
+    test('on unless the compositor is held to 60 Hz', () async {
+      expect(await repository.getSmoothMotionAvailable(), isTrue);
+      expect(await repository.getSmoothMotion(), isTrue);
+      await repository.setSmoothMotion(false);
+      expect(comp.output.refresh, 60);
+      expect(await repository.getSmoothMotion(), isFalse);
+      await repository.setSmoothMotion(true);
+      expect(comp.output.refresh, isNull);
+    });
+
+    test('follows the compositor setting', () async {
+      final next = repository.changes().firstWhere(
+        (c) => c is SmoothMotionChange,
+      );
+      await pumpEventQueue();
+      comp.output.setRefresh(60);
+      final change = await next.timeout(const Duration(seconds: 5));
+      expect((change as SmoothMotionChange).value, isFalse);
+    });
   });
 }

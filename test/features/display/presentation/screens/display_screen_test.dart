@@ -34,6 +34,10 @@ void main() {
     when(
       () => mockRepository.getAutoBrightnessAvailable(),
     ).thenAnswer((_) async => true);
+    when(
+      () => mockRepository.getSmoothMotionAvailable(),
+    ).thenAnswer((_) async => false);
+    when(() => mockRepository.getSmoothMotion()).thenAnswer((_) async => true);
     when(() => mockRepository.setBrightness(any())).thenAnswer((_) async {});
     displayBloc = DisplayBloc(mockRepository);
   });
@@ -180,5 +184,25 @@ void main() {
       find.text(AppLocalizations.of(context)!.screenOffMinutes(10)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('offers smooth motion on a panel with a choice', (tester) async {
+    when(
+      () => mockRepository.getSmoothMotionAvailable(),
+    ).thenAnswer((_) async => true);
+    when(() => mockRepository.setSmoothMotion(false)).thenAnswer((_) async {});
+    // Created in the test zone, so its events run on the clock pumpAndSettle drives.
+    final bloc = DisplayBloc(mockRepository)..add(const LoadDisplaySettings());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(buildTestWidget(bloc));
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(DisplayScreen)),
+    )!;
+    expect(find.text(l10n.smoothMotion), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('smooth_motion')));
+    await tester.pumpAndSettle();
+    verify(() => mockRepository.setSmoothMotion(false)).called(1);
   });
 }

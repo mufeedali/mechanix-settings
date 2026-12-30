@@ -8,5 +8,6 @@ enum DisplayError {
   setAutoBrightnessFailed,
   getScreenTimeoutFailed,
   setScreenTimeoutFailed,
+  setSmoothMotionFailed,
   unknown,
 }

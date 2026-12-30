@@ -8,6 +8,12 @@ class DisplayState extends Equatable {
   /// Whether there is a light sensor; without one the page offers no automatic mode.
   final bool isAutoBrightnessAvailable;
   final int screenTimeout;
+
+  /// Whether the panel has a refresh rate to choose.
+  final bool isSmoothMotionAvailable;
+
+  /// The panel at its highest refresh rate (on) or 60 Hz (off).
+  final bool isSmoothMotion;
   final DisplayStatus status;
   final DisplayError? error;
 
@@ -16,6 +22,8 @@ class DisplayState extends Equatable {
     this.isAutoBrightness = true,
     this.isAutoBrightnessAvailable = true,
     this.screenTimeout = 60,
+    this.isSmoothMotionAvailable = false,
+    this.isSmoothMotion = true,
     this.status = DisplayStatus.initial,
     this.error,
   });
@@ -25,6 +33,8 @@ class DisplayState extends Equatable {
     bool? isAutoBrightness,
     bool? isAutoBrightnessAvailable,
     int? screenTimeout,
+    bool? isSmoothMotionAvailable,
+    bool? isSmoothMotion,
     DisplayStatus? status,
     DisplayError? error,
   }) {
@@ -34,6 +44,9 @@ class DisplayState extends Equatable {
       isAutoBrightnessAvailable:
           isAutoBrightnessAvailable ?? this.isAutoBrightnessAvailable,
       screenTimeout: screenTimeout ?? this.screenTimeout,
+      isSmoothMotionAvailable:
+          isSmoothMotionAvailable ?? this.isSmoothMotionAvailable,
+      isSmoothMotion: isSmoothMotion ?? this.isSmoothMotion,
       status: status ?? this.status,
       error: error,
     );
@@ -45,6 +58,8 @@ class DisplayState extends Equatable {
     isAutoBrightness,
     isAutoBrightnessAvailable,
     screenTimeout,
+    isSmoothMotionAvailable,
+    isSmoothMotion,
     status,
     error,
   ];

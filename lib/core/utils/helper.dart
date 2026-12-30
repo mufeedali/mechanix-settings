@@ -166,6 +166,9 @@ String getDisplayErrorMessage(AppLocalizations l10n, DisplayError error) {
     case DisplayError.setScreenTimeoutFailed:
       return l10n.failedToUpdateScreenTimeout;
 
+    case DisplayError.setSmoothMotionFailed:
+      return l10n.failedToUpdateSmoothMotion;
+
     case DisplayError.unknown:
       return l10n.somethingWentWrong;
   }

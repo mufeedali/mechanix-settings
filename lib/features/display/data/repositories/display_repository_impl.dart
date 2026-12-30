@@ -5,6 +5,8 @@ import 'package:mechanix_settings/core/utils/app_logger.dart';
 import 'package:mechanix_settings/features/display/data/models/display_change.dart';
 import 'package:mechanix_settings/features/display/data/services/brightness_service.dart';
 import 'package:mechanix_settings/core/constants/app_id.dart';
+import 'package:mechanix_settings/features/display/data/services/panel_modes.dart';
+import 'package:mechanix_settings/generated/comp.dart' as comp;
 import 'package:mechanix_settings/generated/power.dart' as power;
 import 'package:mxconfig_dart/mxconfig.dart';
 import 'display_repository.dart';
@@ -18,15 +20,74 @@ class DisplayRepositoryImpl implements DisplayRepository {
   static const _minTimeout = 10;
   static const _maxTimeout = 1800;
 
+  /// The rate smooth motion off asks the compositor for.
+  static const _standardRefresh = 60;
+
   final BrightnessService _brightness;
   final Future<power.PowerSettings> Function() _openPower;
   Future<power.PowerSettings>? _opening;
+  final Future<comp.CompSettings> Function() _openComp;
+  Future<comp.CompSettings>? _compOpening;
+  final Future<bool> Function() _hasRefreshChoice;
 
   DisplayRepositoryImpl({
     BrightnessService? brightness,
     Future<power.PowerSettings> Function()? openPower,
+    Future<comp.CompSettings> Function()? openComp,
+    Future<bool> Function()? hasRefreshChoice,
   }) : _brightness = brightness ?? BrightnessService(),
-       _openPower = openPower ?? _openPowerSettings;
+       _openPower = openPower ?? _openPowerSettings,
+       _openComp = openComp ?? _openCompSettings,
+       _hasRefreshChoice = hasRefreshChoice ?? panelHasRefreshChoice;
+
+  static Future<comp.CompSettings> _openCompSettings() {
+    // The compositor's namespace: reached under this app's manifest.
+    Settings.appId ??= settingsAppId;
+    return comp.CompSettings.open();
+  }
+
+  Future<comp.CompSettings> _comp() async {
+    final opening = _compOpening ??= _openComp();
+    try {
+      return await opening;
+    } catch (_) {
+      if (identical(_compOpening, opening)) _compOpening = null;
+      rethrow;
+    }
+  }
+
+  static bool _smoothOf(comp.CompSettings c) {
+    final hz = c.output.refresh;
+    return hz == null || hz > _standardRefresh;
+  }
+
+  @override
+  Future<bool> getSmoothMotionAvailable() => _hasRefreshChoice();
+
+  @override
+  Future<bool> getSmoothMotion() async {
+    try {
+      return _smoothOf(await _comp());
+    } catch (e, stackTrace) {
+      AppLogger.e("Error reading the refresh rate: $e", stack: stackTrace);
+      return true;
+    }
+  }
+
+  @override
+  Future<void> setSmoothMotion(bool on) async {
+    try {
+      final output = (await _comp()).output;
+      if (on) {
+        output.clearRefresh();
+      } else {
+        output.setRefresh(_standardRefresh);
+      }
+    } catch (e, stackTrace) {
+      AppLogger.e("Failed to set the refresh rate: $e", stack: stackTrace);
+      throw const SetSmoothMotionException();
+    }
+  }
 
   static Future<power.PowerSettings> _openPowerSettings() {
     // Another app's namespace: reached under this app's manifest.
@@ -185,6 +246,21 @@ class DisplayRepositoryImpl implements DisplayRepository {
         } catch (e, stack) {
           controller.addError(e, stack);
         }
+        try {
+          final settings = await _comp();
+          subscriptions.add(
+            settings
+                .changes()
+                .where((c) => c is comp.OutputRefreshChange)
+                .listen(
+                  (_) =>
+                      controller.add(SmoothMotionChange(_smoothOf(settings))),
+                  onError: controller.addError,
+                ),
+          );
+        } catch (e, stack) {
+          AppLogger.e("No compositor settings to follow: $e", stack: stack);
+        }
       },
       onCancel: () async {
         for (final s in subscriptions) {
@@ -209,6 +285,9 @@ class DisplayRepositoryImpl implements DisplayRepository {
       final opening = _opening;
       _opening = null;
       (await opening)?.settings.dispose();
+      final compOpening = _compOpening;
+      _compOpening = null;
+      (await compOpening)?.settings.dispose();
       await _brightness.close();
     } catch (e, stackTrace) {
       AppLogger.e("Error closing DisplayRepository: $e", stack: stackTrace);

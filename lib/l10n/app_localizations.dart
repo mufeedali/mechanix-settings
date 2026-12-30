@@ -2062,6 +2062,24 @@ abstract class AppLocalizations {
   /// **'Never'**
   String get screenOffNever;
 
+  /// No description provided for @smoothMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth motion'**
+  String get smoothMotion;
+
+  /// No description provided for @smoothMotionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the panel\'s highest refresh rate. Off runs at 60 Hz, which saves battery.'**
+  String get smoothMotionHint;
+
+  /// No description provided for @failedToUpdateSmoothMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to change the refresh rate.'**
+  String get failedToUpdateSmoothMotion;
+
   /// No description provided for @performance.
   ///
   /// In en, this message translates to:

@@ -28,6 +28,10 @@ void main() {
     when(
       () => mockRepository.getAutoBrightnessAvailable(),
     ).thenAnswer((_) async => true);
+    when(
+      () => mockRepository.getSmoothMotionAvailable(),
+    ).thenAnswer((_) async => false);
+    when(() => mockRepository.getSmoothMotion()).thenAnswer((_) async => true);
     displayBloc = DisplayBloc(mockRepository);
   });
 
@@ -376,5 +380,37 @@ void main() {
 
       expect(displayBloc.state.isAutoBrightnessAvailable, isFalse);
     });
+  });
+
+  group('SetSmoothMotion', () {
+    blocTest<DisplayBloc, DisplayState>(
+      'switches at once',
+      build: () {
+        when(
+          () => mockRepository.setSmoothMotion(false),
+        ).thenAnswer((_) async {});
+        return displayBloc;
+      },
+      act: (bloc) => bloc.add(const SetSmoothMotion(false)),
+      expect: () => [const DisplayState(isSmoothMotion: false)],
+    );
+
+    blocTest<DisplayBloc, DisplayState>(
+      'a failed write goes back and says so',
+      build: () {
+        when(
+          () => mockRepository.setSmoothMotion(false),
+        ).thenThrow(const SetSmoothMotionException());
+        return displayBloc;
+      },
+      act: (bloc) => bloc.add(const SetSmoothMotion(false)),
+      expect: () => [
+        const DisplayState(isSmoothMotion: false),
+        const DisplayState(
+          status: DisplayStatus.error,
+          error: DisplayError.setSmoothMotionFailed,
+        ),
+      ],
+    );
   });
 }

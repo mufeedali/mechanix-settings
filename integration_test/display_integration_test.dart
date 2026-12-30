@@ -87,6 +87,15 @@ class FakeDisplayRepository implements DisplayRepository {
   Future<bool> getAutoBrightnessAvailable() async => true;
 
   @override
+  Future<bool> getSmoothMotionAvailable() async => false;
+
+  @override
+  Future<bool> getSmoothMotion() async => true;
+
+  @override
+  Future<void> setSmoothMotion(bool on) async {}
+
+  @override
   Stream<DisplayChange> changes() => const Stream.empty();
 
   @override

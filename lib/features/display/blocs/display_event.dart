@@ -33,6 +33,16 @@ class SetAutoBrightness extends DisplayEvent {
   List<Object?> get props => [enabled];
 }
 
+/// The panel at its highest refresh rate, or 60 Hz.
+class SetSmoothMotion extends DisplayEvent {
+  final bool on;
+
+  const SetSmoothMotion(this.on);
+
+  @override
+  List<Object?> get props => [on];
+}
+
 class SetScreenTimeout extends DisplayEvent {
   final int timeoutSeconds;
 
