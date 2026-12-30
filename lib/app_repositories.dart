@@ -19,6 +19,7 @@ import 'package:mechanix_settings/features/controller/data/repositories/controll
 import 'package:mechanix_settings/features/controller/data/repositories/controller_repository_impl.dart';
 import 'package:mechanix_settings/features/developer/data/repositories/developer_repository.dart';
 import 'package:mechanix_settings/features/sleep/data/sleep_repository.dart';
+import 'package:mechanix_settings/features/updates/data/updates_repository.dart';
 import 'package:mechanix_settings/features/performance/data/repositories/performance_repository.dart';
 import 'package:mechanix_settings/features/performance/data/repositories/performance_repository_impl.dart';
 import 'package:mechanix_settings/features/language/data/repositories/language_repository_impl.dart';
@@ -78,6 +79,9 @@ class AppRepositories extends StatelessWidget {
         ),
         RepositoryProvider<SleepRepository>(
           create: (_) => SleepRepositoryImpl(),
+        ),
+        RepositoryProvider<UpdatesRepository>(
+          create: (_) => UpdatesRepositoryImpl(),
         ),
       ],
       child: child,

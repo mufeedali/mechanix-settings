@@ -1228,6 +1228,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepSetFailed => 'Failed to change the sleep setting.';
 
   @override
+  String get updates => 'Updates';
+
+  @override
+  String get updatesVersion => 'Version';
+
+  @override
+  String get updatesChecking => 'Checking for updates…';
+
+  @override
+  String get updatesDownloading => 'Downloading the update…';
+
+  @override
+  String get updatesInstalling => 'Installing the update…';
+
+  @override
+  String get updatesRollingBack => 'Going back to the previous version…';
+
+  @override
+  String get updatesAvailable => 'An update is available.';
+
+  @override
+  String get updatesNotChecked => 'Not checked for updates yet.';
+
+  @override
+  String get updatesUpToDate => 'Up to date.';
+
+  @override
+  String get updatesRestart => 'Restart now';
+
+  @override
+  String get updatesInstall => 'Download and install';
+
+  @override
+  String get updatesCheck => 'Check for updates';
+
+  @override
+  String get updatesChannel => 'Channel';
+
+  @override
+  String get updatesChannelHint =>
+      'Which builds to follow. The next update moves to it.';
+
+  @override
+  String get updatesNotAuthorized => 'The update was not allowed.';
+
+  @override
+  String get updatesBusy => 'Another update action is still running.';
+
+  @override
+  String get updatesFailed => 'The update action failed.';
+
+  @override
+  String updatesRollbackReady(String version) {
+    return 'Restart to go back to $version.';
+  }
+
+  @override
+  String updatesReady(String version) {
+    return 'Version $version is ready. Restart to finish.';
+  }
+
+  @override
+  String updatesAvailableVersion(String version) {
+    return 'Version $version is available.';
+  }
+
+  @override
+  String updatesRollback(String version) {
+    return 'Go back to $version';
+  }
+
+  @override
   String get lockScreen => 'Lock screen';
 
   @override

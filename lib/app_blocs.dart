@@ -29,6 +29,8 @@ import 'package:mechanix_settings/features/developer/blocs/developer_bloc.dart';
 import 'package:mechanix_settings/features/developer/data/repositories/developer_repository.dart';
 import 'package:mechanix_settings/features/sleep/blocs/sleep_bloc.dart';
 import 'package:mechanix_settings/features/sleep/data/sleep_repository.dart';
+import 'package:mechanix_settings/features/updates/blocs/updates_bloc.dart';
+import 'package:mechanix_settings/features/updates/data/updates_repository.dart';
 import 'package:mechanix_settings/features/performance/blocs/performance_bloc.dart';
 import 'package:mechanix_settings/features/performance/blocs/performance_event.dart';
 import 'package:mechanix_settings/features/performance/data/repositories/performance_repository.dart';
@@ -124,6 +126,13 @@ class AppBlocs extends StatelessWidget {
           create: (context) =>
               SleepBloc(context.read<SleepRepository>())
                 ..add(const SleepStarted()),
+        ),
+        // Not lazy: the settings menu shows Updates only where there is an update service.
+        BlocProvider<UpdatesBloc>(
+          lazy: false,
+          create: (context) =>
+              UpdatesBloc(context.read<UpdatesRepository>())
+                ..add(const UpdatesStarted()),
         ),
         BlocProvider<LockScreenBloc>(
           create: (context) =>

@@ -11,5 +11,6 @@ class AppRoutes {
   static const controller = '/controller';
   static const developer = '/developer';
   static const sleep = '/sleep';
+  static const updates = '/updates';
 }
 

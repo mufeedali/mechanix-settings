@@ -2308,6 +2308,132 @@ abstract class AppLocalizations {
   /// **'Failed to change the sleep setting.'**
   String get sleepSetFailed;
 
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
+
+  /// No description provided for @updatesVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get updatesVersion;
+
+  /// No description provided for @updatesChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates…'**
+  String get updatesChecking;
+
+  /// No description provided for @updatesDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the update…'**
+  String get updatesDownloading;
+
+  /// No description provided for @updatesInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing the update…'**
+  String get updatesInstalling;
+
+  /// No description provided for @updatesRollingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Going back to the previous version…'**
+  String get updatesRollingBack;
+
+  /// No description provided for @updatesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'An update is available.'**
+  String get updatesAvailable;
+
+  /// No description provided for @updatesNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked for updates yet.'**
+  String get updatesNotChecked;
+
+  /// No description provided for @updatesUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date.'**
+  String get updatesUpToDate;
+
+  /// No description provided for @updatesRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart now'**
+  String get updatesRestart;
+
+  /// No description provided for @updatesInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install'**
+  String get updatesInstall;
+
+  /// No description provided for @updatesCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get updatesCheck;
+
+  /// No description provided for @updatesChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get updatesChannel;
+
+  /// No description provided for @updatesChannelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which builds to follow. The next update moves to it.'**
+  String get updatesChannelHint;
+
+  /// No description provided for @updatesNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The update was not allowed.'**
+  String get updatesNotAuthorized;
+
+  /// No description provided for @updatesBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another update action is still running.'**
+  String get updatesBusy;
+
+  /// No description provided for @updatesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The update action failed.'**
+  String get updatesFailed;
+
+  /// No description provided for @updatesRollbackReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart to go back to {version}.'**
+  String updatesRollbackReady(String version);
+
+  /// No description provided for @updatesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is ready. Restart to finish.'**
+  String updatesReady(String version);
+
+  /// No description provided for @updatesAvailableVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is available.'**
+  String updatesAvailableVersion(String version);
+
+  /// No description provided for @updatesRollback.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to {version}'**
+  String updatesRollback(String version);
+
   /// No description provided for @lockScreen.
   ///
   /// In en, this message translates to:

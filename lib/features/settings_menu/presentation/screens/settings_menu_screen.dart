@@ -18,6 +18,7 @@ import 'package:mechanix_settings/features/battery/presentation/screens/battery_
 import 'package:mechanix_settings/features/lighting/blocs/lighting_bloc.dart';
 import 'package:mechanix_settings/features/controller/blocs/controller_bloc.dart';
 import 'package:mechanix_settings/features/performance/blocs/performance_bloc.dart';
+import 'package:mechanix_settings/features/updates/blocs/updates_bloc.dart';
 import 'package:mechanix_settings/l10n/app_localizations.dart';
 
 class SettingsMenuScreen extends StatefulWidget {
@@ -258,6 +259,20 @@ class SettingsMenuScreenState extends State<SettingsMenuScreen> {
                       );
                     },
                   ),
+
+                  if (context.select((UpdatesBloc b) => b.state.available))
+                    SectionItem(
+                      title: AppLocalizations.of(context)!.updates,
+                      titleStyle: Theme.of(context).textTheme.bodyLarge,
+                      leading: const Icon(
+                        Icons.system_update_outlined,
+                        size: 24,
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                      onTap: () {
+                        Navigator.of(context).pushNamed(AppRoutes.updates);
+                      },
+                    ),
 
                   SectionItem(
                     title: AppLocalizations.of(context)!.developer,
