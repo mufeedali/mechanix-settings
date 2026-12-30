@@ -791,6 +791,47 @@
   "sleepWhenIdleHint": "Sleeps once the screen has turned off and locked. Off, it only locks and turns the screen off, and apps keep running.",
   "sleepNoSuspendHint": "This device doesn't suspend: sleeping locks it and turns the screen off.",
   "sleepSetFailed": "Failed to change the sleep setting.",
+  "updates": "Updates",
+  "updatesVersion": "Version",
+  "updatesChecking": "Checking for updates\u2026",
+  "updatesDownloading": "Downloading the update\u2026",
+  "updatesInstalling": "Installing the update\u2026",
+  "updatesRollingBack": "Going back to the previous version\u2026",
+  "updatesAvailable": "An update is available.",
+  "updatesNotChecked": "Not checked for updates yet.",
+  "updatesUpToDate": "Up to date.",
+  "updatesRestart": "Restart now",
+  "updatesInstall": "Download and install",
+  "updatesCheck": "Check for updates",
+  "updatesChannel": "Channel",
+  "updatesChannelHint": "Which builds to follow. The next update moves to it.",
+  "updatesNotAuthorized": "The update was not allowed.",
+  "updatesBusy": "Another update action is still running.",
+  "updatesFailed": "The update action failed.",
+  "updatesRollbackReady": "Restart to go back to {version}.",
+  "@updatesRollbackReady": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "updatesReady": "Version {version} is ready. Restart to finish.",
+  "@updatesReady": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "updatesAvailableVersion": "Version {version} is available.",
+  "@updatesAvailableVersion": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "updatesRollback": "Go back to {version}",
+  "@updatesRollback": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
   "lockScreen": "Lock screen",
   "lockScreenPin": "PIN",
   "lockScreenPinOff": "Off",

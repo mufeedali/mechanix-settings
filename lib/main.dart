@@ -24,6 +24,7 @@ import 'package:mechanix_settings/features/lock_screen/presentation/screens/lock
 import 'package:mechanix_settings/features/controller/presentation/screens/controller_screen.dart';
 import 'package:mechanix_settings/features/developer/presentation/screens/developer_screen.dart';
 import 'package:mechanix_settings/features/sleep/presentation/sleep_screen.dart';
+import 'package:mechanix_settings/features/updates/presentation/updates_screen.dart';
 import 'package:mechanix_settings/features/performance/presentation/screens/performance_screen.dart';
 import 'package:mechanix_settings/l10n/app_localizations.dart';
 import 'package:mechanix_settings/app_blocs.dart';
@@ -127,6 +128,7 @@ class MechanixSettingsApp extends StatelessWidget {
             AppRoutes.controller: (_) => const ControllerScreen(),
             AppRoutes.developer: (_) => const DeveloperScreen(),
             AppRoutes.sleep: (_) => const SleepScreen(),
+            AppRoutes.updates: (_) => const UpdatesScreen(),
           },
         );
       },
