@@ -54,3 +54,9 @@ class DisplayCloseException extends DisplayException {
     super.message = 'Failed to close display connection.',
   ]);
 }
+
+class SetSmoothMotionException extends DisplayException {
+  const SetSmoothMotionException([
+    super.message = 'Failed to change the refresh rate.',
+  ]);
+}

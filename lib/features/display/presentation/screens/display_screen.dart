@@ -142,6 +142,50 @@ class DisplayScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+
+                // Refresh rate, only on a panel with more than one
+                BlocBuilder<DisplayBloc, DisplayState>(
+                  buildWhen: (a, b) =>
+                      a.isSmoothMotionAvailable != b.isSmoothMotionAvailable ||
+                      a.isSmoothMotion != b.isSmoothMotion,
+                  builder: (context, state) => !state.isSmoothMotionAvailable
+                      ? const SizedBox.shrink()
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            MechanixListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 18,
+                                horizontal: 24,
+                              ),
+                              labelText: l10n.smoothMotion,
+                              onTap: () => context.read<DisplayBloc>().add(
+                                SetSmoothMotion(!state.isSmoothMotion),
+                              ),
+                              trailingWidgets: [
+                                MechanixSwitch(
+                                  key: const ValueKey('smooth_motion'),
+                                  value: state.isSmoothMotion,
+                                  onChanged: (v) => context
+                                      .read<DisplayBloc>()
+                                      .add(SetSmoothMotion(v)),
+                                ),
+                              ],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                              ),
+                              child: Text(
+                                l10n.smoothMotionHint,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
               ],
             ),
           ),

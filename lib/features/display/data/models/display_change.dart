@@ -25,3 +25,9 @@ final class ScreenTimeoutChange extends DisplayChange {
   final int value;
   const ScreenTimeoutChange(this.value);
 }
+
+/// Whether the panel runs at its highest refresh rate (on) or 60 Hz (off).
+final class SmoothMotionChange extends DisplayChange {
+  final bool value;
+  const SmoothMotionChange(this.value);
+}

@@ -1095,6 +1095,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenOffNever => 'Never';
 
   @override
+  String get smoothMotion => 'Smooth motion';
+
+  @override
+  String get smoothMotionHint =>
+      'Uses the panel\'s highest refresh rate. Off runs at 60 Hz, which saves battery.';
+
+  @override
+  String get failedToUpdateSmoothMotion => 'Failed to change the refresh rate.';
+
+  @override
   String get performance => 'Performance';
 
   @override

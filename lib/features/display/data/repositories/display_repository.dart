@@ -16,6 +16,13 @@ abstract class DisplayRepository {
   Future<int> getScreenTimeout();
   Future<void> setScreenTimeout(int timeoutSeconds);
 
+  /// Whether the panel has a refresh rate to choose.
+  Future<bool> getSmoothMotionAvailable();
+
+  /// The panel at its highest refresh rate (on) or 60 Hz (off).
+  Future<bool> getSmoothMotion();
+  Future<void> setSmoothMotion(bool on);
+
   /// Every display setting change, from this app or elsewhere.
   Stream<DisplayChange> changes();
 

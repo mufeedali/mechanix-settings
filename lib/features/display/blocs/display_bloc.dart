@@ -16,6 +16,7 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
     on<SetBrightness>(_onSetBrightness);
     on<SetAutoBrightness>(_onSetAutoBrightness);
     on<SetScreenTimeout>(_onSetScreenTimeout);
+    on<SetSmoothMotion>(_onSetSmoothMotion);
   }
 
   Future<void> _onInit(DisplayInit event, Emitter<DisplayState> emit) async {
@@ -38,6 +39,8 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
                 emit(state.copyWith(isAutoBrightnessAvailable: value));
               case ScreenTimeoutChange(:final value):
                 emit(state.copyWith(screenTimeout: value));
+              case SmoothMotionChange(:final value):
+                emit(state.copyWith(isSmoothMotion: value));
             }
           },
           onError: (e, stack) => AppLogger.e(
@@ -103,6 +106,9 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
     bool? autoBrightness;
     final autoBrightnessAvailable = await _displayRepository
         .getAutoBrightnessAvailable();
+    final smoothMotionAvailable = await _displayRepository
+        .getSmoothMotionAvailable();
+    final smoothMotion = await _displayRepository.getSmoothMotion();
     int? screenTimeout;
 
     // Brightness
@@ -167,6 +173,8 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
         brightness: brightness,
         isAutoBrightness: autoBrightness,
         isAutoBrightnessAvailable: autoBrightnessAvailable,
+        isSmoothMotionAvailable: smoothMotionAvailable,
+        isSmoothMotion: smoothMotion,
         screenTimeout: screenTimeout,
         status: loadError == null ? DisplayStatus.loaded : DisplayStatus.error,
         error: loadError,
@@ -237,6 +245,25 @@ class DisplayBloc extends Bloc<DisplayEvent, DisplayState> {
         state.copyWith(
           status: DisplayStatus.error,
           error: DisplayError.unknown,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onSetSmoothMotion(
+    SetSmoothMotion event,
+    Emitter<DisplayState> emit,
+  ) async {
+    final before = state.isSmoothMotion;
+    emit(state.copyWith(isSmoothMotion: event.on));
+    try {
+      await _displayRepository.setSmoothMotion(event.on);
+    } on SetSmoothMotionException {
+      emit(
+        state.copyWith(
+          isSmoothMotion: before,
+          status: DisplayStatus.error,
+          error: DisplayError.setSmoothMotionFailed,
         ),
       );
     }

@@ -1,0 +1,29 @@
+namespace = "org.mechanix.comp"
+version = 1
+dir = "mechanix/comp"
+
+[groups.output]
+label = "Display"
+
+[keys.output.scale]
+type = "float"
+min = 0.1
+max = 10.0
+env = "MECHA_SCALE"
+label = "Scale"
+description = "Every output's scale. Unset follows the panel's DPI, or the host window when nested."
+
+[keys.output.transform]
+type = "enum"
+values = ["normal", "90", "180", "270", "flipped", "flipped-90", "flipped-180", "flipped-270"]
+env = "MECHA_TRANSFORM"
+label = "Rotation"
+description = "Every output's rotation, counter-clockwise, and whether it is flipped. Unset keeps the panel's own orientation, or the host window's when nested."
+
+[keys.output.refresh]
+type = "integer"
+min = 1
+max = 1000
+env = "MECHA_REFRESH"
+label = "Refresh rate"
+description = "Every output's refresh rate in Hz: the mode nearest to it at the output's preferred resolution. Unset uses the preferred mode."

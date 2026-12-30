@@ -15,3 +15,8 @@ access = "read-write"
 [[settings]]
 namespace = "org.mechanix.input"
 access = "read-write"
+
+# Display: the compositor's refresh rate (output.refresh).
+[[settings]]
+namespace = "org.mechanix.comp"
+access = "read-write"
