@@ -29,6 +29,8 @@ class FlutterWindow {
   flutter::FlutterViewController::ViewProperties view_properties_;
   flutter::DartProject project_;
   std::unique_ptr<flutter::FlutterViewController> flutter_view_controller_;
+  // The view's C API handle, for calls the C++ wrapper doesn't cover.
+  FlutterDesktopViewRef view_ = nullptr;
 };
 
 #endif  // FLUTTER_WINDOW_

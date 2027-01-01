@@ -4,12 +4,20 @@
 
 #include "flutter_window.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <iostream>
 #include <thread>
 
 #include "flutter/generated_plugin_registrant.h"
+
+// Blocks until window events, engine work (a task or vsync request) or the
+// timeout. Weak: embedders without it keep the timed loop below.
+extern "C" __attribute__((weak)) void FlutterDesktopViewWaitForEvents(
+    FlutterDesktopViewRef view,
+    uint64_t timeout_nanos);
 
 FlutterWindow::FlutterWindow(
     const flutter::FlutterViewController::ViewProperties view_properties,
@@ -29,6 +37,10 @@ bool FlutterWindow::OnCreate() {
   // Register Flutter plugins.
   RegisterPlugins(flutter_view_controller_->engine());
 
+  view_ = FlutterDesktopPluginRegistrarGetView(
+      flutter_view_controller_->engine()->GetRegistrarForPlugin(
+          "FlutterWindow"));
+
   return true;
 }
 
@@ -39,6 +51,18 @@ void FlutterWindow::OnDestroy() {
 }
 
 void FlutterWindow::Run() {
+  if (FlutterDesktopViewWaitForEvents && view_) {
+    // Sleep until the next window event, engine task or vsync request.
+    while (flutter_view_controller_->view()->DispatchEvent()) {
+      auto wait_duration =
+          flutter_view_controller_->engine()->ProcessMessages();
+      FlutterDesktopViewWaitForEvents(
+          view_,
+          static_cast<uint64_t>(std::max(wait_duration.count(), int64_t{0})));
+    }
+    return;
+  }
+
   // Main loop.
   auto next_flutter_event_time =
       std::chrono::steady_clock::time_point::clock::now();
