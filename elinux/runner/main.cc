@@ -17,7 +17,7 @@
 
 int main(int argc, char **argv) {
   // What follows a bare --bluetooth-send is the files to send, for Dart:
-  // `mechanix_settings -s 1 --bluetooth-send a.jpg b.jpg`.
+  // `mechanix_settings --bluetooth-send a.jpg b.jpg`.
   // --bluetooth-send-service is for Dart too: it gets the files over D-Bus.
   int runner_argc = argc;
   for (int i = 1; i < argc; i++) {

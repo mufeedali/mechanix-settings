@@ -2,7 +2,7 @@
 Type=Application
 Name=Mechanix Settings
 Comment=Settings for Mechanix OS
-Exec=mechanix_settings -s 1
+Exec=mechanix_settings
 Icon=org.mechanix.settings
 Terminal=false
 Categories=Settings;System;
