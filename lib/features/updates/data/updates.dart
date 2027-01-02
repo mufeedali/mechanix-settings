@@ -8,6 +8,9 @@ class Updates extends Equatable {
 
   /// `downloading`, `importing` or `staging`, during an update.
   final String phase;
+
+  /// Whether the running update can still be cancelled: until it stages.
+  final bool canCancel;
   final String channel;
 
   /// Tag and name of each channel offered.
@@ -29,6 +32,7 @@ class Updates extends Equatable {
     this.state = 'idle',
     this.progress = 0,
     this.phase = '',
+    this.canCancel = false,
     this.channel = '',
     this.channels = const [],
     this.bootedVersion = '',
@@ -51,6 +55,7 @@ class Updates extends Equatable {
     state,
     progress,
     phase,
+    canCancel,
     channel,
     channels,
     bootedVersion,

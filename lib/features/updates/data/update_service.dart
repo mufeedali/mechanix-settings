@@ -44,6 +44,7 @@ class UpdateService {
       state: s('State').isEmpty ? 'idle' : s('State'),
       progress: (p['Progress'] as DBusDouble?)?.value ?? 0,
       phase: s('Phase'),
+      canCancel: b('CanCancel'),
       channel: s('Channel'),
       channels: channels,
       bootedVersion: s('BootedVersion'),
@@ -87,6 +88,7 @@ class UpdateService {
 
   Future<void> check() => _call('Check', const [], DBusSignature('bs'));
   Future<void> update() => _call('Update');
+  Future<void> cancel() => _call('Cancel');
   Future<void> setChannel(String tag) => _call('SetChannel', [DBusString(tag)]);
   Future<void> rollback() => _call('Rollback');
 

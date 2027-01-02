@@ -1264,6 +1264,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatesCheck => 'Check for updates';
 
   @override
+  String get updatesCancel => 'Cancel the update';
+
+  @override
   String get updatesChannel => 'Channel';
 
   @override

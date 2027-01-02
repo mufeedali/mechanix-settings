@@ -139,6 +139,13 @@ class UpdatesScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: LinearProgressIndicator(value: u.progress),
                     ),
+                  if (u.canCancel)
+                    MechanixListTile(
+                      key: const ValueKey('updates_cancel'),
+                      contentPadding: _tilePadding,
+                      labelText: l10n.updatesCancel,
+                      onTap: () => bloc.add(const UpdatesCancelRequested()),
+                    ),
                   if (u.restartPending)
                     MechanixListTile(
                       key: const ValueKey('updates_restart'),
@@ -151,6 +158,7 @@ class UpdatesScreen extends StatelessWidget {
                       key: const ValueKey('updates_install'),
                       contentPadding: _tilePadding,
                       labelText: l10n.updatesInstall,
+                      enabled: !u.busy,
                       onTap: u.busy
                           ? null
                           : () => bloc.add(const UpdatesInstallRequested()),
@@ -159,6 +167,7 @@ class UpdatesScreen extends StatelessWidget {
                     key: const ValueKey('updates_check'),
                     contentPadding: _tilePadding,
                     labelText: l10n.updatesCheck,
+                    enabled: !u.busy,
                     onTap: u.busy
                         ? null
                         : () => bloc.add(const UpdatesCheckRequested()),
@@ -168,6 +177,7 @@ class UpdatesScreen extends StatelessWidget {
                       key: const ValueKey('updates_channel'),
                       contentPadding: _tilePadding,
                       labelText: l10n.updatesChannel,
+                      enabled: !u.busy,
                       onTap: u.busy ? null : () => _pickChannel(context, u),
                       trailingWidgets: [
                         Text(
@@ -183,6 +193,7 @@ class UpdatesScreen extends StatelessWidget {
                       key: const ValueKey('updates_rollback'),
                       contentPadding: _tilePadding,
                       labelText: l10n.updatesRollback(u.rollbackVersion),
+                      enabled: !u.busy,
                       onTap: u.busy
                           ? null
                           : () => bloc.add(const UpdatesRollbackRequested()),

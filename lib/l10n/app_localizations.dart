@@ -2380,6 +2380,12 @@ abstract class AppLocalizations {
   /// **'Check for updates'**
   String get updatesCheck;
 
+  /// No description provided for @updatesCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the update'**
+  String get updatesCancel;
+
   /// No description provided for @updatesChannel.
   ///
   /// In en, this message translates to:

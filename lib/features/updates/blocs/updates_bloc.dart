@@ -24,6 +24,10 @@ class UpdatesInstallRequested extends UpdatesEvent {
   const UpdatesInstallRequested();
 }
 
+class UpdatesCancelRequested extends UpdatesEvent {
+  const UpdatesCancelRequested();
+}
+
 class UpdatesChannelSelected extends UpdatesEvent {
   final String tag;
   const UpdatesChannelSelected(this.tag);
@@ -82,6 +86,7 @@ class UpdatesBloc extends Bloc<UpdatesEvent, UpdatesState> {
     on<UpdatesStarted>(_onStarted);
     on<UpdatesCheckRequested>((e, emit) => _act(emit, _repository.check));
     on<UpdatesInstallRequested>((e, emit) => _act(emit, _repository.update));
+    on<UpdatesCancelRequested>((e, emit) => _act(emit, _repository.cancel));
     on<UpdatesChannelSelected>(
       (e, emit) => _act(emit, () => _repository.setChannel(e.tag)),
     );

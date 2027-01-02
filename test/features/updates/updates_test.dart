@@ -13,6 +13,7 @@ import 'package:mechanix_settings/features/updates/data/updates_repository.dart'
 import 'package:mechanix_settings/features/updates/presentation/updates_screen.dart';
 import 'package:mechanix_settings/l10n/app_localizations.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:widgets/widgets.dart';
 
 /// The update service: properties, Check, and refused changes.
 class FakeUpdateService extends DBusObject {
@@ -23,6 +24,7 @@ class FakeUpdateService extends DBusObject {
     'State': const DBusString('idle'),
     'Progress': const DBusDouble(0),
     'Phase': const DBusString(''),
+    'CanCancel': const DBusBoolean(true),
     'Channel': const DBusString('testing'),
     'Channels': DBusArray(DBusSignature('(ss)'), [
       DBusStruct([const DBusString('stable'), const DBusString('Stable')]),
@@ -62,6 +64,8 @@ class FakeUpdateService extends DBusObject {
         return DBusMethodErrorResponse.accessDenied('not granted');
       case 'Rollback':
         return DBusMethodErrorResponse.failed('busy: updating');
+      case 'Cancel':
+        return DBusMethodSuccessResponse();
     }
     return DBusMethodErrorResponse.unknownMethod();
   }
@@ -98,6 +102,9 @@ void main() {
       expect(u.channels, [('stable', 'Stable'), ('testing', 'Testing')]);
       expect(u.lastChecked, isNull);
       expect(u.restartPending, isFalse);
+      expect(u.canCancel, isTrue);
+      await UpdateService(client).cancel();
+      expect(fake.calls, contains('Cancel'));
     });
 
     test('checks, and reports refusals and busy', () async {
@@ -206,8 +213,10 @@ void main() {
   });
 
   group('UpdatesScreen', () {
+    late MockUpdatesBloc bloc;
+
     Future<AppLocalizations> pump(WidgetTester tester, Updates u) async {
-      final bloc = MockUpdatesBloc();
+      bloc = MockUpdatesBloc();
       when(() => bloc.state).thenReturn(UpdatesState(loaded: true, updates: u));
       await tester.pumpWidget(
         MaterialApp(
@@ -267,6 +276,55 @@ void main() {
         find.byType(LinearProgressIndicator),
       );
       expect(bar.value, 0.3);
+    });
+
+    testWidgets('a cancellable update offers to cancel it', (tester) async {
+      await pump(
+        tester,
+        const Updates(
+          bootedVersion: 'v1',
+          state: 'updating',
+          phase: 'downloading',
+          progress: 0.3,
+          canCancel: true,
+          updateAvailable: true,
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('updates_cancel')));
+      verify(() => bloc.add(const UpdatesCancelRequested())).called(1);
+    });
+
+    testWidgets('a staging update cannot be cancelled', (tester) async {
+      await pump(
+        tester,
+        const Updates(
+          bootedVersion: 'v1',
+          state: 'updating',
+          phase: 'staging',
+          progress: 0.9,
+        ),
+      );
+      expect(find.byKey(const ValueKey('updates_cancel')), findsNothing);
+    });
+
+    testWidgets('actions show as disabled while busy', (tester) async {
+      await pump(
+        tester,
+        const Updates(
+          bootedVersion: 'v1',
+          state: 'updating',
+          updateAvailable: true,
+          rollbackVersion: 'v0',
+        ),
+      );
+      for (final key in [
+        'updates_install',
+        'updates_check',
+        'updates_rollback',
+      ]) {
+        final tile = tester.widget<MechanixListTile>(find.byKey(ValueKey(key)));
+        expect(tile.enabled, isFalse, reason: key);
+      }
     });
   });
 }

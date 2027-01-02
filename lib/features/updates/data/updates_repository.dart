@@ -8,6 +8,7 @@ abstract class UpdatesRepository {
   Future<Updates?> read();
   Future<void> check();
   Future<void> update();
+  Future<void> cancel();
   Future<void> setChannel(String tag);
   Future<void> rollback();
   Future<void> restart();
@@ -39,6 +40,9 @@ class UpdatesRepositoryImpl implements UpdatesRepository {
 
   @override
   Future<void> update() => _service.update();
+
+  @override
+  Future<void> cancel() => _service.cancel();
 
   @override
   Future<void> setChannel(String tag) => _service.setChannel(tag);

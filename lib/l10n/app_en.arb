@@ -803,6 +803,7 @@
   "updatesRestart": "Restart now",
   "updatesInstall": "Download and install",
   "updatesCheck": "Check for updates",
+  "updatesCancel": "Cancel the update",
   "updatesChannel": "Channel",
   "updatesChannelHint": "Which builds to follow. The next update moves to it.",
   "updatesNotAuthorized": "The update was not allowed.",
