@@ -1303,6 +1303,59 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get vpn => 'VPN';
+
+  @override
+  String get vpnImport => 'Import a WireGuard file';
+
+  @override
+  String get vpnImportAccept => 'Import';
+
+  @override
+  String get vpnEmpty =>
+      'No VPNs yet. Import a WireGuard configuration file, such as one downloaded from your VPN provider.';
+
+  @override
+  String get vpnUnavailable =>
+      'VPNs need NetworkManager, which isn\'t running.';
+
+  @override
+  String get vpnConnecting => 'Connecting…';
+
+  @override
+  String get vpnConnected => 'Connected';
+
+  @override
+  String get vpnDisconnecting => 'Disconnecting…';
+
+  @override
+  String vpnImported(String name) {
+    return 'Added $name.';
+  }
+
+  @override
+  String get vpnInvalidFile => 'That isn\'t a WireGuard configuration file.';
+
+  @override
+  String vpnInvalidFileLine(int line) {
+    return 'That WireGuard file has a problem on line $line.';
+  }
+
+  @override
+  String get vpnNotAuthorized => 'The change was not allowed.';
+
+  @override
+  String get vpnFailed => 'The VPN action failed.';
+
+  @override
+  String get vpnRemove => 'Remove';
+
+  @override
+  String vpnRemovePrompt(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
   String get lockScreen => 'Lock screen';
 
   @override

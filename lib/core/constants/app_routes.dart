@@ -12,5 +12,6 @@ class AppRoutes {
   static const developer = '/developer';
   static const sleep = '/sleep';
   static const updates = '/updates';
+  static const vpn = '/vpn';
 }
 

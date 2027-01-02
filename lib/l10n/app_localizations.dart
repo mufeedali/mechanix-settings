@@ -2440,6 +2440,96 @@ abstract class AppLocalizations {
   /// **'Go back to {version}'**
   String updatesRollback(String version);
 
+  /// No description provided for @vpn.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN'**
+  String get vpn;
+
+  /// No description provided for @vpnImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a WireGuard file'**
+  String get vpnImport;
+
+  /// No description provided for @vpnImportAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get vpnImportAccept;
+
+  /// No description provided for @vpnEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No VPNs yet. Import a WireGuard configuration file, such as one downloaded from your VPN provider.'**
+  String get vpnEmpty;
+
+  /// No description provided for @vpnUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'VPNs need NetworkManager, which isn\'t running.'**
+  String get vpnUnavailable;
+
+  /// No description provided for @vpnConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get vpnConnecting;
+
+  /// No description provided for @vpnConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get vpnConnected;
+
+  /// No description provided for @vpnDisconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnecting…'**
+  String get vpnDisconnecting;
+
+  /// No description provided for @vpnImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}.'**
+  String vpnImported(String name);
+
+  /// No description provided for @vpnInvalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t a WireGuard configuration file.'**
+  String get vpnInvalidFile;
+
+  /// No description provided for @vpnInvalidFileLine.
+  ///
+  /// In en, this message translates to:
+  /// **'That WireGuard file has a problem on line {line}.'**
+  String vpnInvalidFileLine(int line);
+
+  /// No description provided for @vpnNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The change was not allowed.'**
+  String get vpnNotAuthorized;
+
+  /// No description provided for @vpnFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN action failed.'**
+  String get vpnFailed;
+
+  /// No description provided for @vpnRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get vpnRemove;
+
+  /// No description provided for @vpnRemovePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String vpnRemovePrompt(String name);
+
   /// No description provided for @lockScreen.
   ///
   /// In en, this message translates to:

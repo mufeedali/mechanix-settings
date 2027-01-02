@@ -833,6 +833,36 @@
       "version": {"type": "String"}
     }
   },
+  "vpn": "VPN",
+  "vpnImport": "Import a WireGuard file",
+  "vpnImportAccept": "Import",
+  "vpnEmpty": "No VPNs yet. Import a WireGuard configuration file, such as one downloaded from your VPN provider.",
+  "vpnUnavailable": "VPNs need NetworkManager, which isn't running.",
+  "vpnConnecting": "Connecting\u2026",
+  "vpnConnected": "Connected",
+  "vpnDisconnecting": "Disconnecting\u2026",
+  "vpnImported": "Added {name}.",
+  "@vpnImported": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "vpnInvalidFile": "That isn't a WireGuard configuration file.",
+  "vpnInvalidFileLine": "That WireGuard file has a problem on line {line}.",
+  "@vpnInvalidFileLine": {
+    "placeholders": {
+      "line": {"type": "int"}
+    }
+  },
+  "vpnNotAuthorized": "The change was not allowed.",
+  "vpnFailed": "The VPN action failed.",
+  "vpnRemove": "Remove",
+  "vpnRemovePrompt": "Remove {name}?",
+  "@vpnRemovePrompt": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "lockScreen": "Lock screen",
   "lockScreenPin": "PIN",
   "lockScreenPinOff": "Off",

@@ -98,6 +98,19 @@ class SettingsMenuScreenState extends State<SettingsMenuScreen> {
                       );
                     },
                   ),
+
+                  SectionItem(
+                    title: AppLocalizations.of(context)!.vpn,
+                    titleStyle: Theme.of(context).textTheme.bodyLarge,
+                    leading: const Icon(
+                      Icons.vpn_lock_outlined,
+                      size: 24,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                    onTap: () {
+                      Navigator.of(context).pushNamed(AppRoutes.vpn);
+                    },
+                  ),
                 ],
               ),
 
